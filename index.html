@@ -944,9 +944,11 @@ function renderChapters(kind,openId){
  <p class="mut">${kind==='regeln'?'Alles, was du zum Spielen und für den Schiri-Schein brauchst: offizielle Volleyballregeln 2025–2028, Schiri-Praxis und die D-Prüfung im NWVV.':'Damit du auf der Tribüne mitreden kannst – mit Beispielen aus dem SVG-Kader. Kapitel mit „Profi“ gehen richtig in die Tiefe.'} Jedes Kapitel ist ein Häppchen von 10–15 Minuten.</p>
  ${list.map(c=>{const known=p.level!=null&&c.lvl<p.level;return `<details class="sec" id="c_${c.id}"><summary><span class="ic">${c.ic}</span><span>${c.t}${c.pro?' <span class="pill" style="background:var(--acc2);color:#222;font-size:12px;font-family:Lexend">Profi</span>':''}<br><span class="mut" style="font-family:Lexend,system-ui,sans-serif;font-size:13px;font-weight:500">⏱️ ca. ${minutes(c)} Min. mit Fragen</span></span><span class="done">${p.read[c.id]?'✓ gelesen':known?'✓ kennst du':''}</span></summary><div class="body" data-id="${c.id}"></div></details>`}).join('')}`;
  app.querySelectorAll('details.sec').forEach(d=>d.addEventListener('toggle',()=>{if(!d.open)return;const b=d.querySelector('.body');const c=CHAP[b.dataset.id];
-  if(!b.innerHTML){b.innerHTML=c.html()+`<p style="margin-top:14px"><button class="small" data-read="${c.id}">✓ Verstanden</button> <button class="small ghost" data-qz="${c.id}">❓ Fragen dazu</button></p>`;
-   b.querySelector('[data-read]').onclick=()=>{if(!p.read[c.id]){p.read[c.id]=1;addXP(10);toast('+10 XP')}save();d.querySelector('.done').textContent='✓ gelesen';d.open=false};
-   b.querySelector('[data-qz]').onclick=()=>startQuiz({chap:c.id})}}));
+  if(!b.innerHTML){const nq=ALLQ.filter(q=>q.c===c.id).length;
+   b.innerHTML=c.html()+`<div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:8px">${nq?`<button data-go="${c.id}">✓ Verstanden – weiter zu den ${nq} Fragen</button>`:''}<button class="${nq?'ghost':''}" data-read="${c.id}">${p.read[c.id]?'✅ Abgehakt':'✓ Nur abhaken'}</button></div>`;
+   const markRead=()=>{if(!p.read[c.id]){p.read[c.id]=1;addXP(10);toast('+10 XP')}save();d.querySelector('.done').textContent='✓ gelesen';const r=b.querySelector('[data-read]');r.textContent='✅ Abgehakt'};
+   b.querySelector('[data-read]').onclick=markRead;
+   const g=b.querySelector('[data-go]');if(g)g.onclick=()=>{markRead();startQuiz({chap:c.id})}}}));
  if(openId){const d=document.getElementById('c_'+openId);if(d){d.open=true;d.classList.add('flash');setTimeout(()=>d.scrollIntoView({behavior:'smooth',block:'start'}),60);setTimeout(()=>d.classList.remove('flash'),2500)}}
 }
 
@@ -1100,7 +1102,7 @@ function showQ(){
  <div class="bar"><i style="width:${QZ.i/QZ.list.length*100}%;background:var(--acc)"></i></div>
  <div class="card"><p class="mut" style="font-size:13px;margin:0">${CHAP[q.c].ic} ${CHAP[q.c].t}</p><p style="font-weight:600;font-size:18px">${esc(q.q)}</p>
  ${q.opts.map((o,j)=>`<button class="opt" data-j="${j}">${esc(o.t)}</button>`).join('')}<div id="qFb"></div></div>`;
- document.getElementById('qQuit').onclick=()=>{if(ex&&!confirm('Prüfung abbrechen?'))return;clearInterval(QZ.tick);go('quiz')};
+ document.getElementById('qQuit').onclick=()=>{if(ex&&!confirm('Prüfung abbrechen?'))return;clearInterval(QZ.tick);if(QZ.o.chap){const ch=CHAP[QZ.o.chap];go(ch.k,ch.id)}else go('quiz')};
  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.j));
 }
 function answer(j){
@@ -1127,9 +1129,13 @@ function finishQuiz(){
  <p>${ex?(s>=40?'<b>Bestanden!</b> Du wärst bereit für die D-Prüfung.':'Noch nicht bestanden – 40 richtige brauchst du. Schau dir unten deine Fehlerthemen an.'):(pass?'Stark!':'Weiter üben – die falschen Fragen kommen ins Fehler-Training.')}</p></div>
  ${QZ.wrong.length?`<div class="card"><h3>Nachlesen</h3><p class="mut">Hier hattest du Fehler:</p>${Object.entries(byChap).sort((a,b)=>b[1]-a[1]).map(([c,k])=>`<button class="prof" data-c="${c}"><span class="avatar">${CHAP[c].ic}</span><span><b>${CHAP[c].t}</b><br><span class="mut">${k} Fehler · 📖 Kapitel öffnen</span></span></button>`).join('')}
  ${ex?`<details style="margin-top:10px"><summary><b>Alle falschen Fragen mit Lösung</b></summary>${QZ.wrong.map(q=>`<p><b>${esc(q.q)}</b><br>✅ ${esc(q.a[0])}<br><span class="mut">${esc(q.x)}</span></p>`).join('')}</details>`:''}</div>`:''}
- <p><button id="qAgain">Nochmal</button> <button class="ghost" id="qMenu">Zum Quiz-Menü</button></p>`;
+ ${QZ.o.chap?(()=>{const ch=CHAP[QZ.o.chap];const list=ch.k==='regeln'?RULES:TACT;const i=list.findIndex(x=>x.id===ch.id);const nx=list.slice(i+1).find(x=>!P().read[x.id])||list[i+1];
+   return `<p style="display:flex;flex-wrap:wrap;gap:8px">${nx?`<button id="qNextCh">➡️ Nächstes Kapitel: ${nx.ic} ${esc(nx.t)}</button>`:''}<button class="ghost" id="qBackCh">📖 Zurück zum Kapitel</button><button class="ghost" id="qAgain">Nochmal</button></p>`})()
+ :`<p><button id="qAgain">Nochmal</button> <button class="ghost" id="qMenu">Zum Quiz-Menü</button></p>`}`;
  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>lookup(b.dataset.c));
- document.getElementById('qAgain').onclick=()=>startQuiz(QZ.o);document.getElementById('qMenu').onclick=()=>go('quiz');
+ document.getElementById('qAgain').onclick=()=>startQuiz(QZ.o);const qm=document.getElementById('qMenu');if(qm)qm.onclick=()=>go('quiz');
+ if(QZ.o.chap){const ch=CHAP[QZ.o.chap];const list=ch.k==='regeln'?RULES:TACT;const i=list.findIndex(x=>x.id===ch.id);const nx=list.slice(i+1).find(x=>!P().read[x.id])||list[i+1];
+  const n=document.getElementById('qNextCh');if(n)n.onclick=()=>go(ch.k,nx.id);document.getElementById('qBackCh').onclick=()=>go(ch.k,ch.id)}
 }
 
 
