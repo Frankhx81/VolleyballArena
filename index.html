@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Volleyball-Arena">
+<meta name="theme-color" content="#123a8c">
+<title>Volleyball-Arena</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Lexend:wght@400;500;700&display=swap">
+<style>
+:root{--disp:'Baloo 2',Lexend,system-ui,-apple-system,sans-serif;--bg:#f7f8fb;--ink:#151a2b;--mut:#5a6075;--card:#fff;--soft:#eef1f7;--line:#dde2ec;
+--acc:#123a8c;--acc2:#f2b200;--ok:#13915a;--bad:#d1323a;
+--z:#f2b200;--d:#d1323a;--aa:#2563eb;--mb:#13915a;--li:#e8590c;--opp:#8a8fa3;
+--r:16px;--sh:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06)}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1220;--ink:#eef0f6;--mut:#a5abbf;--card:#191d2e;--soft:#23283c;--line:#30364d;--acc:#6f9bff;--ok:#2bb673;--bad:#ff5a62;--sh:none}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--disp);line-height:1.15;margin:.2em 0 .4em}
+h1{font-size:clamp(30px,8vw,44px)}h2{font-size:26px}h3{font-size:20px}
+a{color:var(--acc)}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 16px;background:var(--acc);color:#fff;font-weight:700;min-height:44px}
+button.ghost{background:var(--soft);color:var(--ink)}
+button.small{padding:6px 12px;min-height:34px;font-size:14px}
+button:disabled{opacity:.45;cursor:default}
+.wrap{max-width:860px;margin:0 auto;padding:12px 14px 120px}
+header.top{position:sticky;top:0;z-index:20;background:var(--acc);color:#fff;padding:10px 14px calc(10px);padding-top:max(10px,env(safe-area-inset-top))}
+header.top .in{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:10px}
+header.top b{font-family:var(--disp);font-size:22px;flex:1}
+.pill{background:rgba(255,255,255,.16);border-radius:999px;padding:4px 10px;font-size:14px;white-space:nowrap}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;max-width:120px;background:none;color:var(--mut);border-radius:0;padding:8px 2px 6px;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.tabs button span{font-size:22px;line-height:1}
+nav.tabs button.on{color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:12px 0;box-shadow:var(--sh)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--sh);text-align:left;color:var(--ink);font-weight:500}
+.tile .t{font-family:var(--disp);font-size:19px;font-weight:800}
+.tile .s{color:var(--mut);font-size:14px}
+.bar{height:8px;border-radius:9px;background:var(--soft);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--ok)}
+.mut{color:var(--mut)}
+.hide{display:none!important}
+.kenner{border-left:4px solid var(--acc2);background:var(--soft);border-radius:10px;padding:10px 12px;margin:10px 0}
+.kenner:before{content:"⭐ Profi-Spezial";display:block;font-weight:700;font-size:13px;color:var(--mut);margin-bottom:2px}
+.merk{border-left:4px solid var(--acc);background:var(--soft);border-radius:10px;padding:10px 12px;margin:10px 0}
+.merk:before{content:"🧠 Merksatz";display:block;font-weight:700;font-size:13px;color:var(--mut);margin-bottom:2px}
+.neu{border-left:4px solid var(--bad);background:var(--soft);border-radius:10px;padding:10px 12px;margin:10px 0}
+.neu:before{content:"📌 Wichtig";display:block;font-weight:700;font-size:13px;color:var(--mut);margin-bottom:2px}
+.svgp{border-left:4px solid var(--z);background:var(--soft);border-radius:10px;padding:10px 12px;margin:10px 0}
+.svgp:before{content:"🟦 Beispiel SVG Lüneburg";display:block;font-weight:700;font-size:13px;color:var(--mut);margin-bottom:2px}
+details.sec{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin:10px 0;box-shadow:var(--sh)}
+details.sec>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:10px;font-family:var(--disp);font-size:20px;font-weight:800}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary .ic{font-size:24px}
+details.sec>summary .done{margin-left:auto;font-size:14px;font-family:Lexend,system-ui,sans-serif;font-weight:600;color:var(--ok)}
+details.sec .body{padding:0 16px 16px}
+details.sec.flash{outline:3px solid var(--acc2)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mut)}
+td,th{overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
+.body,.card,.fb,.kenner,.merk,.neu,.svgp{overflow-wrap:anywhere}
+details.sec>summary>span{min-width:0}
+.flow span{min-width:0}
+html,body{overflow-x:hidden}
+.cardY,.cardR{display:inline-block;width:14px;height:19px;border-radius:3px;vertical-align:-4px;margin-right:2px}
+.cardY{background:#f5c400}.cardR{background:#d1323a}
+svg{max-width:100%;height:auto;display:block}
+.court-wrap{max-width:420px;margin:0 auto}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.seg button{background:var(--soft);color:var(--ink);padding:8px 12px;min-height:38px;font-size:14px}
+.seg button.on{background:var(--acc);color:#fff}
+.opt{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);margin:8px 0;font-weight:500}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.fb{border-radius:12px;padding:12px;background:var(--soft);margin-top:10px}
+.qhead{display:flex;justify-content:space-between;color:var(--mut);font-size:14px;gap:8px;flex-wrap:wrap}
+.big{font-family:var(--disp);font-size:44px;font-weight:800;line-height:1}
+.avatar{font-size:34px;width:56px;height:56px;border-radius:16px;background:var(--soft);display:flex;align-items:center;justify-content:center}
+.prof{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);margin:8px 0;text-align:left}
+.emo{display:flex;flex-wrap:wrap;gap:6px}.emo button{background:var(--soft);font-size:26px;padding:6px 10px;min-height:44px}.emo button.on{outline:3px solid var(--acc)}
+input[type=text]{font:inherit;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;margin:6px 0}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.tok{transition:transform .7s cubic-bezier(.4,1.3,.5,1)}
+.roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pl{border-radius:12px;padding:8px 10px;background:var(--soft);font-size:14px}.pl b{font-family:var(--disp);font-size:22px;margin-right:6px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:50;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.on{opacity:1}
+.rank td:first-child{font-family:var(--disp);font-size:22px;width:44px}
+.hz{display:grid;grid-template-columns:44px 1fr;gap:4px 10px;align-items:start}.hz b{font-family:var(--disp);font-size:20px;color:var(--acc)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.flow span{background:var(--soft);border-radius:10px;padding:6px 10px;font-size:14px}.flow em{font-style:normal;color:var(--mut)}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><span style="font-size:26px">🏐</span><b>Volleyball-Arena</b><span class="pill" id="hdrXP">0 XP</span><button class="small ghost" id="hdrProf" style="background:rgba(255,255,255,.18);color:#fff">👤</button></div></header>
+<main class="wrap" id="app"></main>
+<nav class="tabs" id="tabs">
+<button data-v="home"><span>🏠</span>Start</button>
+<button data-v="regeln"><span>🧑‍⚖️</span>Schiri</button>
+<button data-v="taktik"><span>🏟️</span>Tribüne</button>
+<button data-v="rot"><span>🔄</span>Rotation</button>
+<button data-v="quiz"><span>❓</span>Quiz</button>
+<button data-v="rang"><span>🏆</span>Rangliste</button>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+/* ================= Speicher & Profile ================= */
+const KEY='volleyArena.v1';
+let DB={profiles:[],cur:null};
+try{const s=localStorage.getItem(KEY);if(s)DB=JSON.parse(s)}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+function P(){return DB.profiles.find(p=>p.id===DB.cur)||null}
+function newProfile(name,emoji){const p={id:'p'+Date.now(),name,emoji,level:null,xp:0,read:{},err:{},right:{},exams:[],streak:0,best:0,days:{}};DB.profiles.push(p);DB.cur=p.id;save();return p}
+function addXP(n){const p=P();if(!p)return;p.xp+=n;const d=new Date().toISOString().slice(0,10);p.days[d]=(p.days[d]||0)+n;save();hdr()}
+function hdr(){const p=P();document.getElementById('hdrXP').textContent=(p?p.xp:0)+' XP';document.getElementById('hdrProf').textContent=p?p.emoji:'👤'}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
+const LEVELS=[{n:'Neuling',e:'🌱',d:'Du lernst das Spiel gerade kennen.'},{n:'Hallen-Fan',e:'📣',d:'Grundregeln sitzen, jetzt kommen die Feinheiten.'},{n:'Tribünen-Kenner',e:'🔎',d:'Du siehst schon viel – jetzt Regeldetails und Taktik.'},{n:'Schiri-reif',e:'🏁',d:'Fast alles da – Prüfung üben und Spezialfälle!'}];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ================= SVG-Kader =================
+   Zum Austauschen für eine neue Saison: einfach diese Liste ändern
+   (oder in der App unter Profil → „Kader bearbeiten“).
+   Format: Rolle (Z, D, AA, MB, L), Rückennummer, Name */
+const DEFAULT_KADER={saison:'2026/27',stand:'sportschau.de / svg-lueneburg.de, Stand 14.12.2026',trainer:'Stefan Hübner',spieler:[
+['Z','12','Santeri Välimaa'],['Z','19','Anselm Rein'],
+['D','17','Axel Enlund'],['D','6','Lovis Homberger'],
+['AA','2','Daniel Gruvaeus'],['AA','73','Reeve Gingera'],['AA','20','Patrick Rogers'],['AA','22','Sebastiano Sani'],
+['MB','1','Shane Holdaway'],['MB','13','Cory Schoenherr'],['MB','8','Cole Young'],
+['L','28','Kandai Goto'],['L','10','Joris Backhaus']]};
+function K(){const k=DB.kader||DEFAULT_KADER;const o={saison:k.saison,stand:k.stand,trainer:k.trainer,Z:[],D:[],AA:[],MB:[],L:[]};
+ k.spieler.forEach(([r,n,name])=>{if(o[r])o[r].push([n,name])});
+ ['Z','D','AA','MB','L'].forEach(r=>{while(o[r].length<2)o[r].push(['?','(fehlt)'])});return o}
+const last=n=>String(n).trim().split(' ').slice(-1)[0];
+const pn=p=>(p[0]&&p[0]!=='?'?'#'+p[0]+' ':'')+p[1];
+const ROLE={Z:{n:'Zuspieler',c:'var(--z)'},D:{n:'Diagonal',c:'var(--d)'},AA:{n:'Außenangreifer',c:'var(--aa)'},MB:{n:'Mittelblocker',c:'var(--mb)'},L:{n:'Libero',c:'var(--li)'}};
+
+/* ================= Grafiken ================= */
+function courtFull(){ // ganzes Feld von der Seite
+ return `<svg viewBox="0 0 620 330" role="img" aria-label="Volleyballfeld mit Maßen">
+ <rect x="0" y="0" width="620" height="330" fill="var(--soft)" rx="14"/>
+ <rect x="40" y="60" width="540" height="270" fill="#e9a35a" opacity=".25"/>
+ <text x="310" y="50" text-anchor="middle" font-size="13" fill="var(--mut)">Freizone (mind. 3 m rundherum)</text>
+ <rect x="130" y="95" width="360" height="180" fill="#f4c27a" stroke="#fff" stroke-width="3"/>
+ <line x1="310" y1="82" x2="310" y2="288" stroke="#222" stroke-width="5"/>
+ <line x1="250" y1="95" x2="250" y2="275" stroke="#fff" stroke-width="3"/><line x1="370" y1="95" x2="370" y2="275" stroke="#fff" stroke-width="3"/>
+ <rect x="130" y="95" width="120" height="180" fill="var(--acc)" opacity=".10"/><rect x="370" y="95" width="120" height="180" fill="var(--acc)" opacity=".10"/>
+ <text x="280" y="190" text-anchor="middle" font-size="12" fill="#333" transform="rotate(-90 280 190)">Vorderzone</text>
+ <text x="340" y="190" text-anchor="middle" font-size="12" fill="#333" transform="rotate(90 340 190)">Vorderzone</text>
+ <text x="190" y="190" text-anchor="middle" font-size="13" fill="#333">Hinterzone</text><text x="430" y="190" text-anchor="middle" font-size="13" fill="#333">Hinterzone</text>
+ <text x="310" y="78" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">Netz</text>
+ <line x1="130" y1="300" x2="490" y2="300" stroke="var(--ink)"/><text x="310" y="316" text-anchor="middle" font-size="13" fill="var(--ink)">18 m</text>
+ <line x1="110" y1="95" x2="110" y2="275" stroke="var(--ink)"/><text x="100" y="190" text-anchor="middle" font-size="13" fill="var(--ink)" transform="rotate(-90 100 190)">9 m</text>
+ <line x1="250" y1="286" x2="310" y2="286" stroke="var(--ink)"/><text x="280" y="298" font-size="11" text-anchor="middle" fill="var(--ink)">3 m</text>
+ <line x1="55" y1="95" x2="55" y2="275" stroke="var(--ink)" stroke-dasharray="4 4"/><text x="48" y="190" text-anchor="middle" font-size="11" fill="var(--mut)" transform="rotate(-90 48 190)">Aufschlagzone (ganze Breite hinter der Grundlinie)</text>
+ <text x="505" y="85" font-size="11" fill="var(--mut)">Linien (5 cm) gehören</text><text x="505" y="99" font-size="11" fill="var(--mut)">zum Feld!</text>
+ </svg>`}
+function netSvg(){
+ return `<svg viewBox="0 0 620 250" role="img" aria-label="Netz mit Antennen und Überquerungssektor">
+ <rect width="620" height="250" rx="14" fill="var(--soft)"/>
+ <rect x="150" y="70" width="320" height="140" fill="var(--ok)" opacity=".14"/>
+ <text x="310" y="95" text-anchor="middle" font-size="14" fill="var(--ok)" font-weight="700">Überquerungssektor ✓</text>
+ <text x="310" y="112" text-anchor="middle" font-size="12" fill="var(--mut)">(zwischen den Antennen, über der Netzkante, bis zur Decke)</text>
+ <rect x="150" y="150" width="320" height="34" fill="url(#mesh)" stroke="#222"/>
+ <defs><pattern id="mesh" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M8 0H0V8" fill="none" stroke="#444" stroke-width=".7"/></pattern></defs>
+ <rect x="150" y="146" width="320" height="6" fill="#fff" stroke="#222"/>
+ <g><rect x="144" y="70" width="5" height="114" fill="#fff"/><g fill="#d1323a">${[0,1,2,3].map(i=>`<rect x="144" y="${70+i*20}" width="5" height="10"/>`).join('')}</g></g>
+ <g><rect x="471" y="70" width="5" height="114" fill="#fff"/><g fill="#d1323a">${[0,1,2,3].map(i=>`<rect x="471" y="${70+i*20}" width="5" height="10"/>`).join('')}</g></g>
+ <line x1="120" y1="40" x2="120" y2="230" stroke="#555" stroke-width="6"/><line x1="500" y1="40" x2="500" y2="230" stroke="#555" stroke-width="6"/>
+ <line x1="30" y1="230" x2="590" y2="230" stroke="var(--ink)" stroke-width="2"/>
+ <text x="40" y="100" font-size="12" fill="var(--bad)" font-weight="700">Außenraum ✗</text><text x="512" y="100" font-size="12" fill="var(--bad)" font-weight="700">✗ Außenraum</text>
+ <text x="470" y="62" font-size="11" fill="var(--mut)" text-anchor="middle">Antenne: 80 cm über Netz</text>
+ <text x="310" y="222" text-anchor="middle" font-size="12" fill="var(--mut)">unterer Raum: Ball darf hier nicht ganz durch ✗</text>
+ <text x="160" y="200" font-size="11" fill="var(--mut)">Netzhöhe Männer 2,43 m · Frauen 2,24 m</text>
+ </svg>`}
+function sideOut(){ // Annahme-Grafik Freizone zurückholen
+ return `<svg viewBox="0 0 620 220" role="img" aria-label="Ball durch den Außenraum zurückholen">
+ <rect width="620" height="220" rx="14" fill="var(--soft)"/>
+ <rect x="60" y="40" width="250" height="150" fill="#f4c27a"/><rect x="310" y="40" width="250" height="150" fill="#f4c27a" opacity=".7"/>
+ <line x1="310" y1="30" x2="310" y2="200" stroke="#222" stroke-width="4"/><circle cx="310" cy="40" r="5" fill="#d1323a"/>
+ <text x="185" y="120" text-anchor="middle" font-size="14" fill="#333">Team A</text><text x="435" y="120" text-anchor="middle" font-size="14" fill="#333">Team B</text>
+ <path d="M200 70 Q300 -20 400 18" fill="none" stroke="var(--acc)" stroke-width="3" stroke-dasharray="6 5" marker-end="url(#ar)"/>
+ <path d="M410 22 Q330 -10 250 60" fill="none" stroke="var(--ok)" stroke-width="3" marker-end="url(#ar2)"/>
+ <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--acc)"/></marker><marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ok)"/></marker></defs>
+ <text x="330" y="212" text-anchor="middle" font-size="12" fill="var(--ink)">1. Berührung fliegt außen an der Antenne vorbei → A darf zurückholen, auch wieder außen herum.</text>
+ </svg>`}
+function overlapSvg(){
+ // Positionsregel: Paare vorne/hinten und links/rechts
+ const P=[[4,70,60],[3,170,60],[2,270,60],[5,70,170],[6,170,170],[1,270,170]];
+ return `<svg viewBox="0 0 340 240" role="img" aria-label="Wer muss vor wem stehen">
+ <rect width="340" height="240" rx="14" fill="var(--soft)"/><rect x="20" y="25" width="300" height="200" fill="#f4c27a"/>
+ <line x1="20" y1="25" x2="320" y2="25" stroke="#222" stroke-width="5"/><text x="170" y="18" text-anchor="middle" font-size="12" fill="var(--ink)">Netz</text>
+ ${[[70,60,70,170],[170,60,170,170],[270,60,270,170]].map(a=>`<line x1="${a[0]}" y1="${a[1]+20}" x2="${a[2]}" y2="${a[3]-20}" stroke="var(--acc)" stroke-width="3" marker-end="url(#ov)"/>`).join('')}
+ ${[[90,60,150,60],[190,60,250,60],[90,170,150,170],[190,170,250,170]].map(a=>`<line x1="${a[0]}" y1="${a[1]}" x2="${a[2]}" y2="${a[3]}" stroke="var(--d)" stroke-width="3" marker-end="url(#ov2)"/>`).join('')}
+ <defs><marker id="ov" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--acc)"/></marker><marker id="ov2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--d)"/></marker></defs>
+ ${P.map(p=>`<circle cx="${p[1]}" cy="${p[2]}" r="18" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="${p[1]}" y="${p[2]+6}" text-anchor="middle" font-size="17" font-weight="800" fill="var(--ink)">${p[0]}</text>`).join('')}
+ <text x="170" y="122" text-anchor="middle" font-size="11" fill="var(--acc)">blau: hinten muss weiter weg vom Netz</text>
+ <text x="170" y="214" text-anchor="middle" font-size="11" fill="var(--d)">rot: links → Mitte → rechts</text>
+ </svg>`}
+function cards(n){return n.split('').map(c=>c==='Y'?'<span class="cardY"></span>':c==='R'?'<span class="cardR"></span>':c===' '?'&nbsp;&nbsp;':'').join('')}
+function attackSvg(){
+ return `<svg viewBox="0 0 620 230" role="img" aria-label="Angriff des Hinterspielers">
+ <rect width="620" height="230" rx="14" fill="var(--soft)"/>
+ <rect x="40" y="170" width="520" height="10" fill="#f4c27a"/><line x1="560" y1="70" x2="560" y2="180" stroke="#222" stroke-width="5"/>
+ <line x1="380" y1="170" x2="380" y2="186" stroke="#fff" stroke-width="4"/><text x="380" y="202" text-anchor="middle" font-size="12" fill="var(--ink)">Angriffslinie (3 m)</text>
+ <text x="470" y="160" text-anchor="middle" font-size="12" fill="var(--mut)">Vorderzone</text><text x="200" y="160" text-anchor="middle" font-size="12" fill="var(--mut)">Hinterzone</text>
+ <path d="M330 168 Q380 40 440 168" fill="none" stroke="var(--ok)" stroke-width="3" stroke-dasharray="5 5"/>
+ <circle cx="378" cy="75" r="9" fill="#fff" stroke="#222"/><text x="300" y="60" font-size="13" fill="var(--ok)" font-weight="700">✓ Absprung HINTER der Linie,</text><text x="300" y="76" font-size="13" fill="var(--ok)" font-weight="700">Landung vorne ist ok</text>
+ <circle cx="500" cy="80" r="9" fill="#fff" stroke="#222"/><line x1="470" y1="168" x2="495" y2="95" stroke="var(--bad)" stroke-width="3"/>
+ <text x="545" y="26" font-size="13" fill="var(--bad)" font-weight="700" text-anchor="end">✗ Absprung in der Vorderzone,</text><text x="545" y="42" font-size="13" fill="var(--bad)" font-weight="700" text-anchor="end">Ball über der Netzkante</text>
+ <text x="310" y="220" text-anchor="middle" font-size="12" fill="var(--ink)">Hinterspieler: in der Vorderzone nur angreifen, wenn der Ball (teilweise) unter der Netzkante ist.</text>
+ </svg>`}
+
+/* ================= Regel-Kapitel ================= */
+// lvl: ab welchem Level gilt es als "kennst du schon" (0..3); Kapitel mit lvl < Spielerlevel werden als bekannt markiert
+const RULES=[
+{id:'feld',ic:'📐',t:'Feld, Netz & Ball',lvl:1,html:()=>`
+<p>Volleyball wird auf einem <b>18 × 9 m</b> großen Feld gespielt. Das Netz teilt es in zwei Hälften von 9 × 9 m. Rundherum ist die <b>Freizone</b> (mindestens 3 m) – da darf man auch noch spielen.</p>
+${courtFull()}
+<ul><li>Die <b>Linien sind 5 cm breit und gehören zum Feld</b>. Ball berührt die Linie = <b>„in“</b>.</li>
+<li>Die <b>Angriffslinie</b> liegt 3 m vom Netz entfernt. Sie trennt <b>Vorderzone</b> und <b>Hinterzone</b>.</li>
+<li>Netzhöhe: <b>2,43 m</b> bei Männern, <b>2,24 m</b> bei Frauen. In der Jugend ist es niedriger – das regelt die Spielordnung des Verbands.</li>
+<li><b>Antennen</b> (rot-weiß) stehen über den Seitenlinien, 80 cm über dem Netz. Sie gehören zum Netz. Ball an der Antenne = <b>aus</b>.</li>
+<li>Ball: 65–67 cm Umfang, 260–280 g schwer.</li></ul>
+${netSvg()}
+<div class="merk">Linie = drin. Antenne = draußen. Der Ball muss zwischen den Antennen übers Netz.</div>
+<div class="kenner">Ball berührt die <b>Decke</b> oder etwas außerhalb des Feldes (Tribüne, Schiri-Stuhl, Basketballkorb) = <b>aus</b>. Bei FIVB-Turnieren 2026 wird getestet, dass ein Deckenkontakt beim 1. oder 2. Ball im eigenen Feld weitergespielt werden darf. In der Prüfung gilt das Regelbuch: Decke = aus.</div>`},
+{id:'zaehlen',ic:'🔢',t:'Punkte, Sätze, Spielablauf',lvl:1,html:()=>`
+<p>Jeder Ballwechsel gibt einen Punkt (<b>Rally-Point</b>). Wer den Ballwechsel gewinnt, schlägt als Nächstes auf.</p>
+<ul><li>Satz gewonnen mit <b>25 Punkten</b> und mindestens <b>2 Punkten Vorsprung</b> (26:24, 27:25 …).</li>
+<li>Wer <b>3 Sätze</b> gewinnt, gewinnt das Spiel. Bei 2:2 gibt es den <b>Tie-Break</b> bis <b>15</b> (auch mit 2 Punkten Vorsprung).</li>
+<li>Im Tie-Break wird bei <b>8 Punkten</b> der führenden Mannschaft die Seite gewechselt. Die Spieler bleiben auf ihren Positionen.</li>
+<li>Pause zwischen den Sätzen: <b>3 Minuten</b>. Nach jedem Satz Seitenwechsel (außer im Tie-Break, da wird neu ausgelost).</li></ul>
+<div class="flow"><span>Auslosung</span><em>→</em><span>Einspielen am Netz</span><em>→</em><span>Aufstellungsbogen abgeben</span><em>→</em><span>2. SR prüft Aufstellung</span><em>→</em><span>Libero darf rein</span><em>→</em><span>Pfiff: Aufschlag</span></div>
+<ul><li><b>Auslosung:</b> Der Gewinner wählt <b>entweder</b> Aufschlag/Annahme <b>oder</b> die Seite. Der andere bekommt den Rest.</li>
+<li><b>Einspielen:</b> 6 Minuten zusammen am Netz, wenn die Teams vorher schon ein Feld hatten, sonst 10 Minuten. Will ein Kapitän getrennt einspielen: je 3 bzw. 5 Minuten.</li>
+<li>Weigert sich eine Mannschaft zu spielen oder kommt nicht: Spiel verloren 0:3, jeder Satz 0:25.</li></ul>`},
+{id:'aufstellung',ic:'🧍',t:'Aufstellung, Rotation & Positionsfehler',lvl:2,html:()=>`
+<p>6 Spieler stehen auf dem Feld. Die Positionen haben Nummern: vorne <b>4 – 3 – 2</b>, hinten <b>5 – 6 – 1</b>. Position 1 ist hinten rechts – dort steht der Aufschläger.</p>
+${overlapSvg()}
+<p>Gewinnt die annehmende Mannschaft den Punkt, <b>rotiert</b> sie im Uhrzeigersinn: 2 → 1, 1 → 6, 6 → 5, 5 → 4, 4 → 3, 3 → 2. Die Reihenfolge steht auf dem <b>Aufstellungsbogen</b> und gilt den ganzen Satz.</p>
+<h3>Wer muss wo stehen? (nur im Moment des Aufschlags)</h3>
+<ul><li><b>Vorne/hinten:</b> 5 hinter 4, 6 hinter 3, 1 hinter 2 – also weiter weg vom Netz.</li>
+<li><b>Links/rechts:</b> in jeder Reihe 4 links von 3 links von 2, und 5 links von 6 links von 1.</li>
+<li>Entscheidend sind die <b>Füße am Boden</b>. Ein Teil eines Fußes reicht.</li>
+<li>Nach dem Aufschlag dürfen alle hin, wo sie wollen.</li></ul>
+<div class="neu"><b>Aufschlagende Mannschaft:</b> darf beim Aufschlag frei stehen, ohne Positionsregel! Sie muss nur im eigenen Feld stehen. Zu Satzbeginn stellt sie sich trotzdem richtig auf, damit der 2. SR kontrollieren kann.<br><b>Annehmende Mannschaft:</b> muss weiter regelgerecht stehen. Das kontrolliert der <b>2. Schiedsrichter</b>.</div>
+<ul><li><b>Positionsfehler</b>: Punkt + Aufschlag für den Gegner, Positionen werden korrigiert. Zeichen: Zeigefinger macht einen Kreis.</li>
+<li><b>Rotationsfehler</b> (der falsche Spieler schlägt auf): Der Schreiber meldet sich. Punkt + Aufschlag für den Gegner, Reihenfolge wird korrigiert. Punkte, die die Mannschaft seit dem Fehler gemacht hat, werden gestrichen – wenn man den Zeitpunkt feststellen kann.</li>
+<li>Macht der <b>Aufschläger</b> beim Schlagen einen Fehler und der Gegner steht gleichzeitig falsch: Der Aufschlagfehler zählt (er war zuerst). Ist der Aufschlag sauber geschlagen und geht dann ins Aus: Der Positionsfehler zählt.</li></ul>
+<p>👉 Probier es im Tab <b>Rotation</b> aus: Dort ist der <b>Positionsfehler-Trainer</b>.</p>
+<div class="kenner">Bei FIVB-Turnieren 2026 wird getestet, dass sich auch die annehmende Mannschaft schon mit Beginn der Aufschlagbewegung bewegen darf. In der Schweiz gilt der Hochwurf als Zeitpunkt. Für die Prüfung: Regelbuch – im Moment des Aufschlagschlags. Frag beim Lehrgang nach der aktuellen DVV-Auslegung.</div>`},
+{id:'aufschlag',ic:'🎯',t:'Aufschlag & Sichtblock',lvl:1,html:()=>`
+<ul><li>Aufschlag aus der <b>Aufschlagzone</b> hinter der Grundlinie (ganze Feldbreite, nach hinten bis Ende Freizone).</li>
+<li>Nach dem Pfiff des 1. SR hat der Aufschläger <b>8 Sekunden</b>. Zu langsam = Fehler (Zeichen: 8 Finger).</li>
+<li>Vor dem Pfiff aufgeschlagen = wird annulliert und <b>wiederholt</b>.</li>
+<li><b>Nur ein Hochwurf</b>. Ball hochgeworfen und fallen gelassen = Aufschlagfehler. Dribbeln vorher ist erlaubt.</li>
+<li>Mit einer Hand oder dem Arm schlagen. Beim Schlag (oder beim Absprung) <b>nicht auf die Grundlinie</b> treten. Danach im Feld landen ist ok.</li>
+<li>Aufschlag berührt das Netz und geht rüber = <b>gut</b>.</li>
+<li>Fehler: Ball geht ins Aus, unters Netz, an die Antenne, berührt einen Mitspieler, oder fliegt über einen Sichtblock.</li></ul>
+<h3>Sichtblock</h3>
+<p>Die aufschlagende Mannschaft darf dem Gegner nicht die Sicht auf Aufschläger <b>und</b> Flugbahn nehmen – durch Winken, Springen, Hin-und-her-Laufen oder eng Zusammenstehen.</p>
+<div class="neu">Spieler der aufschlagenden Mannschaft dürfen die <b>Hände nicht über den Kopf</b> heben, bis der Ball übers Netz ist. Hände auf den Hinterkopf legen ist ok. Der 1. SR weist zuerst über den Spielkapitän darauf hin; macht es jemand danach trotzdem, wird Sichtblock gepfiffen.</div>
+<p>Sichtblock und Blockfehler haben dasselbe Zeichen: <b>beide Arme senkrecht hoch, Handflächen nach vorn</b>.</p>
+<div class="kenner">Den gegnerischen Aufschlag <b>blocken</b> ist verboten. Ihn in der Vorderzone <b>oberhalb der Netzkante angreifen</b> auch.</div>`},
+{id:'ball',ic:'✋',t:'Ballberührung: 3 Kontakte, Fangen, Doppel',lvl:1,html:()=>`
+<ul><li>Jede Mannschaft hat höchstens <b>3 Berührungen</b>, dann muss der Ball rüber. 4 = Fehler (Zeichen: 4 Finger).</li>
+<li>Ein Spieler darf nicht zweimal hintereinander spielen = <b>Doppelberührung</b> (Zeichen: 2 Finger).</li>
+<li><b>Ausnahme 1. Ballberührung</b> (Annahme, Abwehr): Der Ball darf in einer Aktion nacheinander verschiedene Körperteile treffen. Auch der Libero, auch beim Pritschen.</li>
+<li><b>Ausnahme Block:</b> Blockberührung zählt nicht. Danach hat die Mannschaft wieder 3 Kontakte – und der Blocker darf gleich den nächsten spielen.</li>
+<li>Ball <b>fangen oder werfen</b> = Fehler (Zeichen: Unterarm langsam hoch, Handfläche oben).</li>
+<li>Zwei Mitspieler berühren gleichzeitig = zählt als <b>2 Berührungen</b>.</li>
+<li>Zwei Gegner gleichzeitig über dem Netz: Die Mannschaft, auf deren Seite der Ball bleibt, hat wieder 3 Kontakte. Geht der Ball danach ins Aus, ist es der Fehler der Mannschaft auf der anderen Seite.</li>
+<li>Sich vom Mitspieler hochheben lassen ist verboten. Einen Mitspieler festhalten, damit er nicht ins Netz fällt, ist erlaubt.</li></ul>
+<div class="neu"><b>Doppelberührung beim Zuspiel:</b> Nach der neuen Auslegung wird eine kleine Doppelberührung beim oberen Zuspiel (Pritschen) zu einem Mitspieler nicht mehr gepfiffen, solange es <b>eine</b> Aktion ist und der Ball im eigenen Feld bleibt. Fliegt so ein Ball direkt zum Gegner, ist es weiter ein Fehler.</div>
+<div class="merk">Annahme darf „klappern“. Zuspiel zum Mitspieler darf ein bisschen klappern. Fangen nie.</div>`},
+{id:'netz',ic:'🕸️',t:'Netz, Mittellinie & Übergreifen',lvl:2,html:()=>`
+<ul><li><b>Netzberührung</b> zwischen den Antennen <b>beim Spielen des Balles</b> = Fehler. Dazu zählt Absprung, Schlag (oder Versuch) und Landung.</li>
+<li>Netz außerhalb der Antennen oder den Pfosten berühren = ok, solange es das Spiel nicht stört.</li>
+<li>Ball wird ins Netz geschlagen und das Netz klatscht an einen Gegner = <b>kein</b> Fehler.</li>
+<li>Ball im Netz darf man weiterspielen (innerhalb der 3 Kontakte).</li></ul>
+<h3>Mittellinie</h3>
+<ul><li>Mit dem <b>Fuß</b> ins gegnerische Feld: erlaubt, wenn ein Teil des Fußes noch die Mittellinie berührt oder direkt über ihr ist.</li>
+<li><b>Ganzer Fuß</b> drüben = Fehler.</li>
+<li>Andere Körperteile (Knie, Hand) drüben: ok, wenn es den Gegner nicht stört.</li>
+<li>Unter dem Netz durchrutschen ist ok, solange man den Gegner nicht stört.</li></ul>
+<h3>Übergreifen</h3>
+<ul><li>Beim <b>Block</b> darf man übers Netz greifen – aber erst, wenn der Gegner angegriffen hat.</li>
+<li>Nach dem eigenen Angriffsschlag darf die Hand übers Netz schwingen, wenn man den Ball im eigenen Raum getroffen hat.</li>
+<li>Ball im gegnerischen Raum spielen, bevor der Gegner angegriffen hat = Fehler (Zeichen: Hand übers Netz, Handfläche nach unten).</li></ul>
+<h3>Ball außen herum zurückholen</h3>
+${sideOut()}
+<div class="neu">Zurückholen geht nur nach der <b>1. Berührung</b> der Mannschaft. Fliegt der Ball nach der 2. oder 3. Berührung außen an der Antenne vorbei in die gegnerische Freizone, ist er sofort <b>aus</b>. Der Gegner darf das Zurückholen nicht behindern.</div>`},
+{id:'angriff',ic:'💥',t:'Angriff & Hinterspieler',lvl:2,html:()=>`
+<p>Jeder Ball, der Richtung Gegner gespielt wird (außer Aufschlag und Block), ist ein <b>Angriffsschlag</b>. Er ist „ausgeführt“, sobald der Ball die Netzebene ganz überquert oder ein Gegner ihn berührt.</p>
+${attackSvg()}
+<ul><li><b>Vorderspieler</b> dürfen in jeder Höhe angreifen.</li>
+<li><b>Hinterspieler</b> dürfen hoch angreifen, wenn sie <b>hinter</b> der Angriffslinie abspringen. Landen dürfen sie vorne.</li>
+<li>In der Vorderzone darf ein Hinterspieler nur angreifen, wenn der Ball beim Treffen zumindest teilweise <b>unter der Netzkante</b> ist.</li>
+<li><b>Leger</b> (Ball nur angetippt) ist erlaubt, wenn er sauber gespielt und nicht geführt wird.</li>
+<li>Fehler beim Angriff zeigt der Schiri mit einer Abwärtsbewegung des Unterarms, Hand offen.</li></ul>
+<div class="kenner"><b>Libero-Pritsche vorne:</b> Pritscht der Libero in seiner Vorderzone (oder deren Verlängerung), darf der Angreifer den Ball <b>nicht oberhalb der Netzkante</b> angreifen. Baggert der Libero, oder pritscht er von hinter der 3-m-Linie, ist alles erlaubt.</div>`},
+{id:'block',ic:'🧱',t:'Block',lvl:2,html:()=>`
+<ul><li>Block = Spieler nahe am Netz fangen den gegnerischen Ball ab und sind dabei mit einem Körperteil <b>über der Netzkante</b>.</li>
+<li>Nur <b>Vorderspieler</b> dürfen blocken. Ein Hinterspieler, der an einem Block mit Ballberührung beteiligt ist = Fehler. Der <b>Libero</b> darf nicht mal einen Blockversuch machen.</li>
+<li>Blockberührung zählt nicht als Kontakt. Danach hat die Mannschaft wieder 3.</li>
+<li>Mehrere Berührungen in einer Blockaktion sind erlaubt.</li>
+<li>Ball vom Block ins Aus = Punkt für den Angreifer („Block-out“).</li>
+<li>Den Aufschlag blocken = Fehler. Außerhalb der Antenne im gegnerischen Raum blocken = Fehler.</li></ul>
+<div class="merk">Hinten bleibt hinten: Hinterspieler und Libero blocken nie.</div>`},
+{id:'libero',ic:'🟧',t:'Libero',lvl:0,html:()=>`
+<ul><li>Bis zu <b>2 Liberos</b> dürfen im Spielbericht stehen, nur <b>einer</b> auf dem Feld. Anderes Trikot.</li>
+<li>Er spielt nur als <b>Hinterspieler</b>: kein Aufschlag, kein Block, kein Blockversuch, kein Angriff oberhalb der Netzkante (egal von wo).</li>
+<li><b>Libero-Austausch</b> zählt nicht als Wechsel und ist unbegrenzt. Dazwischen muss aber ein <b>abgeschlossener Ballwechsel</b> liegen.</li>
+<li>Austausch nur an der <b>Libero-Austauschzone</b>: Bankseite, zwischen Angriffslinie und Grundlinie.</li>
+<li>Zu Satzbeginn darf er erst rein, wenn der <b>2. SR die Aufstellung kontrolliert</b> hat.</li>
+<li>Austausch nach dem Aufschlagpfiff, aber vor dem Schlag: wird nicht zurückgewiesen. Nach dem Ballwechsel bekommt der Kapitän einen Hinweis. Beim nächsten Mal gibt es eine Verzögerungssanktion.</li>
+<li>Der Libero kann auch Kapitän sein.</li></ul>
+<div class="kenner"><b>Neubenennung:</b> Wird der einzige Libero verletzt, darf der Trainer einen anderen Spieler, der gerade nicht auf dem Feld steht, für den Rest des Spiels zum Libero machen. Der alte Libero darf dann nicht mehr spielen. Hat das Team zwei Liberos, spielt es mit dem zweiten weiter.</div>
+<div class="svgp">Die SVG hat zwei Liberos: <b>${K().L.map(pn).join('</b> und <b>')}</b>. Achte mal drauf: Der Libero kommt meistens für den Mittelblocker, sobald der nach hinten rotiert.</div>`},
+{id:'wechsel',ic:'🔁',t:'Auszeiten & Wechsel',lvl:2,html:()=>`
+<table><tr><th></th><th>pro Satz</th><th>Regel</th></tr>
+<tr><td>⏱️ Auszeit</td><td><b>2</b> × 30 s</td><td>Zeichen „T“. Nur Trainer (oder Spielkapitän, wenn kein Trainer da ist). Ball muss aus dem Spiel sein, vor dem Aufschlagpfiff.</td></tr>
+<tr><td>🔁 Wechsel</td><td><b>6</b></td><td>Der Ersatzspieler betritt spielbereit die <b>Wechselzone</b> – das ist der Antrag.</td></tr></table>
+<h3>Die Wechsel-Regel („einmal rein, einmal raus“)</h3>
+<ul><li>Ein <b>Startspieler</b> darf einmal raus und einmal wieder rein – nur auf seine alte Position.</li>
+<li>Ein <b>Ersatzspieler</b> darf einmal rein und nur wieder vom <b>selben</b> Startspieler ersetzt werden.</li>
+<li>Mehrere Spieler gleichzeitig wechseln = ein Antrag. Zwei Wechselanträge derselben Mannschaft hintereinander in derselben Pause = verboten. Dazwischen muss ein Ballwechsel gespielt sein.</li>
+<li>Auszeit und Wechsel in derselben Unterbrechung sind erlaubt.</li>
+<li>Spieler ist nicht spielbereit (z. B. noch im Trainingsanzug) = Wechsel abgelehnt + <b>Verzögerungssanktion</b>.</li></ul>
+<div class="flow"><span>Startspieler A raus</span><em>→</em><span>Ersatz X rein</span><em>→ später →</em><span>X raus, A zurück</span><em>→</em><span>Fertig! A und X dürfen in diesem Satz nicht mehr tauschen</span></div>
+<h3>Verletzung</h3>
+<ul><li>Zuerst normaler Wechsel. Geht das nicht: <b>Ausnahmewechsel</b> – jeder Spieler, der nicht auf dem Feld ist (außer Libero), darf rein. Der Verletzte darf im Spiel nicht mehr zurück.</li>
+<li>Geht auch das nicht: <b>3 Minuten Erholungszeit</b> (einmal pro Spieler im Spiel). Danach ist die Mannschaft unvollständig.</li></ul>
+<div class="kenner">Bei FIVB-Turnieren wird 2026 getestet: 8 statt 6 Wechsel pro Satz. In deutschen Ligen und in der Prüfung gilt: <b>6</b>.</div>`},
+{id:'verz',ic:'🐢',t:'Unberechtigte Anträge & Verzögerung',lvl:3,html:()=>`
+<p>Ein <b>unberechtigter Antrag</b> ist z. B. eine 3. Auszeit, ein Antrag während des Ballwechsels oder vom falschen Teammitglied.</p>
+<ul><li><b>Erster</b> unberechtigter Antrag, der das Spiel nicht verzögert: abweisen, im Spielbericht eintragen, <b>keine Strafe</b>.</li>
+<li>Jeder weitere unberechtigte Antrag derselben Mannschaft = <b>Spielverzögerung</b>.</li></ul>
+<table><tr><th>Verzögerung</th><th>Karte</th><th>Folge</th></tr>
+<tr><td>1. Mal (egal wer im Team)</td><td>Zeichen 25 + ${cards('Y')} am Handgelenk</td><td>Verzögerungs-<b>Verwarnung</b>, nur Eintrag</td></tr>
+<tr><td>2. Mal und öfter</td><td>Zeichen 25 + ${cards('R')} am Handgelenk</td><td>Verzögerungs-<b>Bestrafung</b>: Punkt + Aufschlag für Gegner</td></tr></table>
+<div class="merk">Verzögerung ist eine Mannschaftsstrafe und gilt das <b>ganze Spiel</b>. Vor oder zwischen den Sätzen verhängt: zählt im nächsten Satz.</div>`},
+{id:'sanktion',ic:'🟥',t:'Fehlverhalten & Karten',lvl:2,html:()=>`
+<p><b>Geringfügiges Fehlverhalten</b> (meckern, Ball wegschlagen) wird nicht bestraft, sondern gebremst:</p>
+<ul><li>Stufe 1: <b>mündliche Ermahnung</b> über den Spielkapitän.</li><li>Stufe 2: ${cards('Y')} <b>gelbe Karte</b> an die Person – das ist <b>keine Strafe</b>, sondern ein Eintrag: „Jetzt reicht's, das Team ist an der Grenze.“</li></ul>
+<table><tr><th>Verhalten</th><th>1. Mal</th><th>2. Mal</th><th>3. Mal</th></tr>
+<tr><td><b>Unhöflich</b> (ungebührlich)</td><td>${cards('R')} Bestrafung</td><td>${cards('RY')} Hinausstellung</td><td>${cards('R Y')} Disqualifikation</td></tr>
+<tr><td><b>Beleidigend</b></td><td>${cards('RY')} Hinausstellung</td><td>${cards('R Y')} Disqualifikation</td><td></td></tr>
+<tr><td><b>Tätlich</b> / Drohung</td><td>${cards('R Y')} Disqualifikation</td><td></td><td></td></tr></table>
+<table><tr><th>Sanktion</th><th>Karte(n)</th><th>Was passiert?</th></tr>
+<tr><td>Bestrafung</td><td>${cards('R')} rot</td><td>Punkt + Aufschlag für den Gegner</td></tr>
+<tr><td>Hinausstellung</td><td>${cards('RY')} rot + gelb <b>zusammen</b> in einer Hand</td><td>Raus für den <b>Rest des Satzes</b>, muss regulär ersetzt werden. Kein Punkt.</td></tr>
+<tr><td>Disqualifikation</td><td>${cards('R')} + ${cards('Y')} <b>getrennt</b> (eine pro Hand)</td><td>Raus für den <b>Rest des Spiels</b>. Kein Punkt.</td></tr></table>
+<ul><li>Sanktionen gelten für die <b>Person</b>, für das <b>ganze Spiel</b>, und werden immer härter.</li>
+<li>Für Beleidigung oder Tätlichkeit braucht es <b>keine</b> Vorwarnung. Auch Rot ohne vorher Gelb ist möglich.</li>
+<li>Mit dem Schiri sprechen darf nur der <b>Spielkapitän</b>, wenn der Ball aus dem Spiel ist. Er kann eine Erklärung verlangen und einen <b>Protest</b> ankündigen, der nach dem Spiel in den Spielbericht kommt.</li></ul>`},
+{id:'sr',ic:'🧑‍⚖️',t:'Das Schiedsgericht: wer pfeift was?',lvl:2,html:()=>`
+<p>Im NWVV braucht jedes Pflichtspiel: <b>1. SR, 2. SR, Schreiber</b> und mindestens <b>2 Linienrichter</b>.</p>
+<table><tr><th>1. Schiedsrichter (auf dem Stuhl)</th><th>2. Schiedsrichter (gegenüber, am Boden)</th></tr>
+<tr><td>• Pfeift den Aufschlag frei<br>• Fehler des Aufschlägers, Aufstellung der <b>aufschlagenden</b> Mannschaft, Sichtblock<br>• Ballberührung (Fangen, Doppel, 4×)<br>• Über dem Netz, Netz eher auf <b>Angreifer</b>-Seite<br>• Angriffsfehler von Hinterspieler/Libero<br>• Karten & Sanktionen<br>• Hat das letzte Wort</td>
+<td>• Aufstellung der <b>annehmenden</b> Mannschaft<br>• Mittellinie & Raum unter dem Netz<br>• Netz eher auf <b>Block</b>-Seite, Antenne auf seiner Seite<br>• Block von Hinterspieler/Libero<br>• Ball an Gegenstand / Boden, wenn der 1. SR es nicht sieht<br>• Auszeiten und Wechsel genehmigen, zählt sie (meldet 2. Auszeit, 5. und 6. Wechsel)<br>• Bank & Aufwärmzone, kontrolliert den Schreiber</td></tr></table>
+<h3>Reihenfolge der Zeichen</h3>
+<ul><li><b>1. SR pfeift:</b> ① Mannschaft, die aufschlägt → ② Art des Fehlers → ③ Spieler (wenn nötig).</li>
+<li><b>2. SR pfeift:</b> ① Art des Fehlers → ② Spieler → ③ dann zeigt er die aufschlagende Mannschaft, <b>nachdem</b> der 1. SR sie gezeigt hat.</li>
+<li><b>Doppelfehler:</b> beide Daumen hoch, der Ballwechsel wird wiederholt.</li></ul>
+<h3>Wichtige Handzeichen</h3>
+<div class="hz">
+<b>1</b><span>Aufschlag frei: Handbewegung in Aufschlagrichtung</span>
+<b>2</b><span>Aufschlagende Mannschaft: Arm zur Seite des Teams ausstrecken</span>
+<b>3</b><span>Seitenwechsel: Unterarme vor und hinter dem Körper drehen</span>
+<b>4</b><span>Auszeit: „T“ mit den Händen, dann aufs Team zeigen</span>
+<b>5</b><span>Wechsel: Unterarme umeinander kreisen</span>
+<b>9</b><span>Satz-/Spielende: Unterarme vor der Brust kreuzen</span>
+<b>11</b><span>Aufschlag zu langsam: 8 Finger zeigen</span>
+<b>12</b><span>Blockfehler / Sichtblock: beide Arme senkrecht hoch, Handflächen vorn</span>
+<b>13</b><span>Positions-/Rotationsfehler: Zeigefinger kreist</span>
+<b>14</b><span>Ball „in“: Arm und Finger auf den Boden zeigen</span>
+<b>15</b><span>Ball „aus“: Unterarme senkrecht hoch, Handflächen zum Körper</span>
+<b>16</b><span>Fangen/Werfen: Unterarm langsam heben, Handfläche oben</span>
+<b>17</b><span>Doppelberührung: 2 Finger</span>
+<b>18</b><span>Vier Berührungen: 4 Finger</span>
+<b>19</b><span>Netzberührung: auf die Netzseite zeigen</span>
+<b>20</b><span>Übergreifen: Hand übers Netz, Handfläche nach unten</span>
+<b>21</b><span>Angriffsfehler: Unterarm abwärts, Hand offen</span>
+<b>22</b><span>Mittellinie / Ball unterm Netz / Fußfehler Aufschlag: auf die Linie zeigen</span>
+<b>23</b><span>Doppelfehler: beide Daumen hoch</span>
+<b>24</b><span>Ball berührt (Touch): mit einer Hand über die Fingerspitzen der anderen streichen</span>
+<b>25</b><span>Verzögerung: gelbe/rote Karte ans Handgelenk</span></div>
+<div class="kenner"><b>Linienrichter-Fahne:</b> nach unten = in, hoch = aus, hoch + Hand oben auf die Fahne = berührt, Fahne schwenken + zeigen = Antenne/Fußfehler, Arme vor der Brust kreuzen = nicht gesehen.</div>`},
+{id:'stoer',ic:'⚠️',t:'Besondere Situationen',lvl:3,html:()=>`
+<ul><li><b>Störung von außen</b> (zweiter Ball rollt aufs Feld, Gegenstand von der Tribüne): sofort abpfeifen, Ballwechsel <b>wiederholen</b>.</li>
+<li><b>Schwere Verletzung</b> im Ballwechsel: sofort unterbrechen, Hilfe aufs Feld, Ballwechsel wiederholen.</li>
+<li>Was außerhalb des Wettkampfbereichs passiert (Zuschauer): Schiri spricht den Ausrichter bzw. den Heim-Kapitän an.</li>
+<li>Spieler steht auf dem Feld, aber <b>nicht im Spielbericht</b>: Gegner behält seine Punkte und bekommt Punkt + Aufschlag. Alle Punkte der Mannschaft, seit der Spieler auf dem Feld ist, werden gestrichen.</li>
+<li>Vor Satzbeginn steht jemand anders als auf dem Aufstellungsbogen: <b>korrigieren, ohne Strafe</b>.</li>
+<li>Haben Trainer und Kapitän die Mannschaftsliste unterschrieben, kann sie <b>nicht mehr geändert</b> werden.</li>
+<li>Nach Abgabe des Aufstellungsbogens: Änderungen nur noch durch regulären Wechsel.</li>
+<li>Längere Unterbrechung bis 4 Stunden: gleicher Spielstand. Neues Feld: Satz wird neu gespielt. Mehr als 4 Stunden: ganzes Spiel neu.</li>
+<li>Während des Einsatzes ist dem ganzen Schiedsgericht <b>Alkohol verboten</b> (NWVV-Schiedsrichterordnung).</li></ul>`},
+{id:'praxis',ic:'🏁',t:'Schiri-Praxis: so leitest du ein Spiel',lvl:3,html:()=>`
+<p>Als Jugendspieler pfeifst du oft selbst: Bei Spieltagen mit mehreren Teams stellt die <b>spielfreie Mannschaft</b> das Schiedsgericht. Hier ist der Ablauf – Schritt für Schritt.</p>
+<h3>⏰ Vor dem Spiel</h3>
+<ol><li>Rechtzeitig da sein, Pfeife, gelbe und rote Karte, Stift, Lizenz (eLizenz aus SAMS ausgedruckt).</li>
+<li>Netz prüfen: Höhe in der Mitte messen, Antennen über den Seitenlinien, Netz straff.</li>
+<li>Ball prüfen (Druck), Feld und Boden kurz anschauen.</li>
+<li>Spielbericht: Mannschaftslisten, Spielerpässe/Spielberechtigung, Liberos eintragen. Trainer und Kapitän unterschreiben.</li>
+<li>Kurze Absprache mit 2. SR, Schreiber und Linienrichtern: Wer schaut was?</li>
+<li><b>Auslosung</b> mit beiden Kapitänen, dann Einspielen überwachen.</li></ol>
+<h3>🔄 Vor jedem Satz</h3>
+<p>Trainer geben den <b>Aufstellungsbogen</b> ab. Der 2. SR kontrolliert mit dem Bogen, ob alle richtig stehen. Erst dann darf der Libero rein.</p>
+<h3>🏐 Jeder Ballwechsel (1. SR)</h3>
+<div class="flow"><span>Beide Teams bereit?</span><em>→</em><span>Pfiff + Zeichen 1 (Aufschlag frei)</span><em>→</em><span>Ballwechsel beobachten</span><em>→</em><span>Fehler sicher? Pfiff!</span><em>→</em><span>Zeichen: Team – Fehler – Spieler</span></div>
+<ul><li><b>Erst pfeifen, dann zeigen.</b> Pfiff laut und kurz.</li>
+<li>Nur pfeifen, wenn du <b>sicher</b> bist, welcher Fehler es war.</li>
+<li>Unsicher, ob Linie oder Aus? Schau zum <b>Linienrichter</b>.</li>
+<li>Bleib ruhig. Diskutieren darf nur der Spielkapitän – und nur, wenn der Ball tot ist.</li></ul>
+<h3>🧍 Als 2. SR</h3>
+<ul><li>Du stehst <b>gegenüber</b> dem 1. SR, am Pfosten.</li>
+<li>Faustregel: Du stehst auf der Seite der Mannschaft, die <b>annimmt bzw. blockt</b> – also wo der Ball gerade <b>nicht</b> ist.</li>
+<li>Beim Aufschlag kontrollierst du die <b>Aufstellung der annehmenden Mannschaft</b>.</li>
+<li>Du genehmigst <b>Auszeiten und Wechsel</b> (Pfiff + Zeichen), zählst sie und sagst Bescheid bei der 2. Auszeit und beim 5. und 6. Wechsel.</li>
+<li>Bei einer Auszeit: Pfiff, Zeichen „T“, auf das Team zeigen, 30 Sekunden stoppen, dann mit Pfiff zurück aufs Feld.</li>
+<li>Bei einem Wechsel: Pfiff, Zeichen „Wechsel“, warten, bis der Schreiber eingetragen hat, dann die Spieler tauschen lassen.</li></ul>
+<h3>✍️ Als Schreiber</h3>
+<ul><li>Startaufstellungen aus den Bögen eintragen.</li>
+<li>Jeden Punkt eintragen, die <b>Aufschlagreihenfolge</b> überwachen – schlägt der Falsche auf, sofort melden.</li>
+<li>Auszeiten, Wechsel, Sanktionen und unberechtigte Anträge eintragen.</li>
+<li>Satzende und 8. Punkt im Tie-Break ansagen.</li>
+<li>Viele Spiele werden heute digital erfasst (z. B. mit SAMS Score). Wie das genau geht, lernst du im Lehrgang.</li></ul>
+<h3>🏁 Nach dem Spiel</h3>
+<ul><li>Spielbericht kontrollieren (Ergebnis, eingesetzte Spieler, Sanktionen, Bemerkungen).</li>
+<li>Unterschreiben lassen: Schreiber, Kapitäne, Schiedsrichter. Bei einem angekündigten Protest wird er jetzt eingetragen.</li>
+<li>Bedanken – auch bei Schreiber und Linienrichtern.</li></ul>
+<div class="merk">Ein guter Schiri fällt kaum auf: ruhig, laut pfeifen, klare Zeichen, freundlich bleiben.</div>
+<div class="kenner">Die Grundidee der Regeln laut FIVB: Der Schiri soll eher ein „Dirigent“ als ein „Diktator“ sein – er schützt das Spiel, statt Fehler zu jagen. Darum gibt es bei kleinen Sachen erst Ermahnungen, und erst dann Karten.</div>`},
+{id:'pruefung',ic:'📝',t:'Die D-Prüfung im NWVV',lvl:3,html:()=>`
+<ul><li>Die D-Lizenz gibt es über einen <b>D-Lehrgang</b> der Region: Theorie + Praxis. Ein Jugend-Schiri-Schein ist keine Voraussetzung.</li>
+<li><b>Theorie:</b> Laut NWVV-Leitfaden <b>50 Fragen in 40 Minuten</b>, <b>40 müssen richtig</b> sein (80 %). Prüfungsbögen vom DVV, meist eine richtige Antwort.</li>
+<li><b>Praxis:</b> Jeder ist einmal <b>1. SR, 2. SR und Schreiber</b>. Danach ein Gespräch über typische Spielsituationen.</li>
+<li>Die Lizenz steht als eLizenz in <b>SAMS</b>, gilt jeweils für <b>2 Spielzeiten</b>. Innerhalb von 2 Jahren muss man zu einer Fortbildung.</li>
+<li>Mit D darf man im NWVV z. B. in der Bezirksklasse 1. und 2. SR sein und in der Landesliga 2. SR.</li>
+<li>Durchgefallen? Der D-Lehrgang kann nach erneuter Meldung wiederholt werden.</li></ul>
+<div class="kenner">Die Zahlen stammen aus dem NWVV-Lehrgangsleitfaden und der Schiedsrichterordnung (Stand 01.07.2026). Ablauf und Zeit können beim konkreten Lehrgang abweichen – die Ausschreibung in SAMS ist maßgeblich.</div>
+<p>👉 Übe im Tab <b>Quiz</b> mit dem Modus <b>„Prüfung (50 Fragen, 40 Min.)“</b>.</p>`}
+];
+
+/* ================= Taktik-Kapitel ================= */
+const TACT=[
+{id:'technik',ic:'🏐',t:'Grundtechniken – was du spielen musst',lvl:0,html:()=>`
+<table><tr><th>Technik</th><th>Wofür?</th><th>Tipp</th></tr>
+<tr><td><b>Baggern</b> (unteres Zuspiel)</td><td>Annahme und Abwehr von harten oder tiefen Bällen</td><td>Arme gestreckt, Daumen zusammen, Ball auf die Unterarme – aus den Beinen spielen, nicht aus den Armen schlagen.</td></tr>
+<tr><td><b>Pritschen</b> (oberes Zuspiel)</td><td>Das Zuspiel, hohe Bälle annehmen</td><td>Hände wie ein Dreieck über der Stirn, Ball mit den Fingern abfedern – nicht fangen!</td></tr>
+<tr><td><b>Aufschlag</b></td><td>Startet jeden Ballwechsel</td><td>Erst von unten sicher, dann von oben (Tennisaufschlag). Ein Wurf, ein Schlag.</td></tr>
+<tr><td><b>Angriff</b> (Schmettern)</td><td>Punkte machen</td><td>Anlauf links-rechts-links (Rechtshänder), beidbeinig abspringen, Ball vor dem Körper treffen.</td></tr>
+<tr><td><b>Block</b></td><td>Gegnerischen Angriff abwehren</td><td>Hände fest, Finger gespreizt, übers Netz in die gegnerische Hälfte drücken – nach dem gegnerischen Angriff!</td></tr></table>
+<div class="merk">Bagger für tiefe Bälle, Pritsche für hohe Bälle. Und immer rufen: „Ich!“ – dann weiß jeder, wer geht.</div>`},
+{id:'pos',ic:'🧑‍🤝‍🧑',t:'Die 5 Positionen – und warum „Diagonal“?',lvl:0,html:()=>`
+<div class="legend">${Object.entries(ROLE).map(([k,v])=>`<span><i style="background:${v.c}"></i>${v.n}</span>`).join('')}</div>
+<table><tr><th>Position</th><th>Aufgabe</th><th>SVG</th></tr>
+<tr><td><b style="color:var(--z)">Zuspieler</b> (Z)</td><td>Der „Quarterback“: spielt fast immer den 2. Ball und entscheidet, wer angreift.</td><td>${K().Z.map(pn).join('<br>')}</td></tr>
+<tr><td><b style="color:var(--d)">Diagonal</b> (D)</td><td>Der Punktemacher: greift am meisten an, auch von hinten. Spielt meist <b>keine Annahme</b>.</td><td>${K().D.map(pn).join('<br>')}</td></tr>
+<tr><td><b style="color:var(--aa)">Außen</b> (AA)</td><td>Allrounder: Annahme <b>und</b> Angriff über links, auch Abwehr.</td><td>${K().AA.map(pn).join('<br>')}</td></tr>
+<tr><td><b style="color:var(--mb)">Mitte</b> (MB)</td><td>Blockt in der Mitte, greift schnell an („Schnellangriff“). Hinten meist ausgewechselt gegen den Libero.</td><td>${K().MB.map(pn).join('<br>')}</td></tr>
+<tr><td><b style="color:var(--li)">Libero</b> (L)</td><td>Annahme- und Abwehrspezialist, nur hinten.</td><td>${K().L.map(pn).join('<br>')}</td></tr></table>
+<p class="mut" style="font-size:13px">Saison ${K().saison} · Trainer: ${K().trainer} · ${K().stand}.</p>
+<h3>Warum heißt der Diagonalangreifer „diagonal“?</h3>
+<p>Nicht weil er schräg schlägt! Der Name kommt aus dem <b>Aufstellungsbogen</b>. Im üblichen System (5:1) steht er in der Rotation immer genau <b>gegenüber vom Zuspieler</b> – drei Positionen weiter. Steht der Zuspieler auf 1 (hinten rechts), steht der Diagonal auf 4 (vorne links). Verbindet man die beiden, hat man eine <b>Diagonale quer übers Feld</b>.</p>
+<svg viewBox="0 0 340 230" aria-label="Zuspieler und Diagonal stehen diagonal"><rect width="340" height="230" rx="14" fill="var(--soft)"/><rect x="20" y="25" width="300" height="190" fill="#f4c27a"/><line x1="20" y1="25" x2="320" y2="25" stroke="#222" stroke-width="5"/>
+<line x1="70" y1="70" x2="270" y2="170" stroke="var(--d)" stroke-width="4" stroke-dasharray="8 6"/><line x1="170" y1="70" x2="170" y2="170" stroke="var(--mb)" stroke-width="3" stroke-dasharray="4 6"/><line x1="270" y1="70" x2="70" y2="170" stroke="var(--aa)" stroke-width="3" stroke-dasharray="4 6"/>
+${[[70,70,'D','4','var(--d)'],[170,70,'MB','3','var(--mb)'],[270,70,'AA','2','var(--aa)'],[70,170,'AA','5','var(--aa)'],[170,170,'MB','6','var(--mb)'],[270,170,'Z','1','var(--z)']].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="21" fill="${p[4]}"/><text x="${p[0]}" y="${p[1]+5}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${p[2]}</text><text x="${p[0]+24}" y="${p[1]-14}" font-size="11" fill="#333">${p[3]}</text>`).join('')}</svg>
+<p><b>Genau genommen</b> heißt „diagonal“: <b>gegenüber in der Rotation</b>. Die Paare sind immer <b>1 ↔ 4</b>, <b>2 ↔ 5</b> und <b>3 ↔ 6</b>. An den Ecken sieht das wirklich schräg aus. Steht der Zuspieler aber in der Mitte (vorne auf 3), steht der Diagonal direkt dahinter (hinten auf 6) – dann ist es eher „gerade gegenüber“. Den Namen hat er trotzdem, weil man das System meistens mit dem Zuspieler auf Position 1 aufschreibt.</p>
+<p>Darum heißen die Paare auch „Diagonal-Paare“: <b>Z ↔ D</b>, <b>AA ↔ AA</b>, <b>MB ↔ MB</b>. So steht immer genau einer von jedem Paar vorne und einer hinten. Im Englischen heißt der Diagonal deshalb „<b>Opposite</b>“ (der Gegenüber). Früher sagte man auch „Universalspieler“.</p>
+<div class="merk">Diagonal = steht diagonal zum Zuspieler. Dass er der Hau-drauf-Typ ist, ist nur die Folge: Wer keine Annahme spielen muss, kann sich ganz aufs Angreifen konzentrieren.</div>`},
+{id:'system',ic:'🗺️',t:'Das 5:1-System & Laufwege',lvl:1,html:()=>`
+<p>Fast alle Bundesliga-Teams, auch die SVG, spielen <b>5:1</b>: <b>ein</b> Zuspieler, <b>fünf</b> Angreifer. Weil sich die Positionen beim Rotieren ständig ändern, laufen die Spieler <b>direkt nach dem Aufschlag</b> auf ihre Lieblingsplätze:</p>
+<ul><li>Zuspieler → vorne rechts zwischen Position 2 und 3 (dort spielt er zu)</li>
+<li>Diagonal → rechts (vorne auf 2, hinten auf 1)</li>
+<li>Außen → links (vorne auf 4, hinten auf 6 oder 5)</li>
+<li>Mitte → vorne Mitte; hinten geht er raus, der Libero kommt</li></ul>
+<p>Steht der Zuspieler hinten und muss nach vorne zum Zuspielen, heißt er <b>„Läufer“</b>. In drei Rotationen hat das Team dann <b>3 Angreifer vorne</b>, in den anderen drei (Zuspieler vorne) nur <b>2</b>. Darum sind manche Rotationen „stark“ und andere „schwach“.</p>
+<p>👉 Im Tab <b>Rotation</b> kannst du alle 6 Rotationen anschauen und auf <b>„Nach dem Aufschlag“</b> tippen – dann siehst du die Laufwege.</p>
+<div class="kenner">Wenn Kommentatoren sagen „Lüneburg hängt in der Rotation fest“, heißt das: Der Gegner macht in einer Rotation Punkt um Punkt, die SVG kommt nicht zum Sideout – meistens, wenn nur 2 Angreifer vorne sind.</div>`},
+{id:'annahme',ic:'🤲',t:'Annahme & Sideout',lvl:1,html:()=>`
+<p><b>Sideout</b> = die annehmende Mannschaft gewinnt den Ballwechsel und holt sich das Aufschlagrecht. Gute Teams machen über 60 % ihrer Annahme-Ballwechsel zu Punkten.</p>
+<ul><li>Meist nehmen <b>drei</b> an: die beiden <b>Außen</b> und der <b>Libero</b>. Der Diagonal und die Mitte „verstecken“ sich.</li>
+<li>Damit das regelgerecht bleibt, stehen die Nicht-Annehmer manchmal ganz eng am Netz oder in einer Ecke – die Positionsregel gilt ja nur nach vorne/hinten und links/rechts zum direkten Nachbarn.</li>
+<li><b>Perfekte Annahme</b> (Ball genau zum Zuspieler): Der Zuspieler hat alle Möglichkeiten, auch den Schnellangriff über die Mitte.</li>
+<li><b>Schlechte Annahme</b>: Der Zuspieler muss hoch nach außen spielen, der Block kann sich vorbereiten.</li></ul>
+<div class="kenner">In den Statistiken der VBL steht oft „Annahme positiv %“ (gute + perfekte Annahmen) und „Annahme perfekt %“. Unter 40 % positiv wird's für jedes Team schwer.</div>`},
+{id:'angriffe',ic:'⚡',t:'Angriffsarten & Tempo',lvl:2,html:()=>`
+<table><tr><th>Begriff</th><th>Was ist das?</th></tr>
+<tr><td><b>Schnellangriff / 1. Tempo</b></td><td>Mitte springt schon ab, bevor der Ball beim Zuspieler ist. Ball wird nur knapp übers Netz gestellt. Ganz schwer zu blocken.</td></tr>
+<tr><td><b>Kurz hinter („Slide“)</b></td><td>Mitte läuft hinter den Zuspieler und springt einbeinig ab, wie beim Korbleger.</td></tr>
+<tr><td><b>Schuss / 2. Tempo</b></td><td>Flaches, schnelles Zuspiel nach außen.</td></tr>
+<tr><td><b>Hoher Ball / 3. Tempo</b></td><td>Hoch nach außen, wenn die Annahme schlecht war. Der Block hat Zeit.</td></tr>
+<tr><td><b>Pipe</b></td><td>Hinterfeld-Angriff über die Mitte (Position 6), meist vom Außen. Springt hinter der 3-m-Linie ab.</td></tr>
+<tr><td><b>Hinterfeld über 1</b></td><td>Der Diagonal greift von hinten rechts an – typisch, wenn er hinten steht.</td></tr>
+<tr><td><b>Leger / Lob</b></td><td>Statt draufzuhauen, wird der Ball über oder hinter den Block getippt.</td></tr>
+<tr><td><b>Block-out</b></td><td>Angreifer schlägt absichtlich an die Blockhände, sodass der Ball ins Aus fliegt – Punkt für den Angreifer.</td></tr>
+<tr><td><b>Zweiter Ball</b> / „Dump“</td><td>Der Zuspieler spielt den 2. Ball direkt rüber – Überraschung!</td></tr></table>
+<div class="merk">Je schneller das Zuspiel, desto weniger Zeit hat der Block. Darum ist eine gute Annahme so wichtig.</div>`},
+{id:'blocktak',ic:'🛡️',t:'Block- & Abwehr-Taktik',lvl:2,html:()=>`
+<ul><li><b>Lesen („Read“)</b>: Die Blocker warten, wohin der Zuspieler stellt, und laufen dann hin. Standard in der Bundesliga.</li>
+<li><b>Commit</b>: Ein Blocker springt sofort mit dem Schnellangriff der Mitte – Risiko, dafür ist der Schnellangriff zu.</li>
+<li><b>Doppelblock / Dreierblock</b>: Zwei oder drei springen zusammen. Ziel: die Hauptrichtung des Angreifers zumachen.</li>
+<li>Die Abwehr stellt sich <b>hinter den Block</b>: dort, wo der Block nichts zumacht. Ein Spieler sichert gegen den Leger.</li>
+<li><b>Touch</b> im Block ist auch gut: Der Ball wird langsamer und die eigene Abwehr kann ihn holen („Abwehr–Gegenangriff“ = Transition).</li></ul>
+<div class="svgp">Wenn bei der SVG die Mitte (z. B. <b>${K().MB.map(p=>last(p[1])).join('</b>, <b>')}</b>) von der Netzmitte bis ganz nach außen läuft, um zu doppeln, ist das „Lesen“ in Aktion.</div>`},
+{id:'aufschlagtak',ic:'🎯',t:'Aufschlag-Taktik',lvl:2,html:()=>`
+<ul><li><b>Sprungaufschlag</b> (mit Topspin): hart wie ein Angriff, aber fehleranfälliger.</li>
+<li><b>Flatteraufschlag</b> (Float, auch im Sprung): ohne Drall, „wackelt“ in der Luft. Sicher und unangenehm.</li>
+<li>Ziele: der <b>schwächere Annehmer</b>, die <b>Lücke zwischen zwei Annehmern</b> („Wer nimmt?“), der Angreifer, der gleich angreifen soll (er muss erst annehmen, dann anlaufen), oder <b>Position 1</b>, damit der Zuspieler als Läufer gestört wird.</li>
+<li><b>Aufschlagserie</b>: Mehrere Punkte hintereinander bei eigenem Aufschlag = „Break-Punkte“. Breaks entscheiden Sätze.</li></ul>
+<div class="kenner">Aufschlagfehler gehören dazu: In der Bundesliga sind 15 und mehr Aufschlagfehler pro Team und Spiel keine Seltenheit – wer zu vorsichtig aufschlägt, lässt den Gegner in Ruhe sein System spielen.</div>`},
+{id:'wechseltak',ic:'🔁',t:'Wer wechselt wann – und warum?',lvl:2,html:()=>`
+<h3>1. Der Doppelwechsel</h3>
+<p>Der Klassiker in der Bundesliga! Wenn der Zuspieler <b>vorne</b> steht, hat das Team nur 2 Angreifer vorne. Also tauscht der Trainer <b>gleichzeitig</b>:</p>
+<ul><li>Zuspieler (vorne) raus → <b>Ersatz-Diagonal</b> rein</li><li>Diagonal (hinten) raus → <b>Ersatz-Zuspieler</b> rein</li></ul>
+<p>Jetzt ist der neue Zuspieler hinten (Läufer) und vorne stehen <b>3 Angreifer</b>. Wenn die beiden wieder rotiert sind, wird oft zurückgetauscht.</p>
+<svg viewBox="0 0 620 210" aria-label="Doppelwechsel"><rect width="620" height="210" rx="14" fill="var(--soft)"/>
+<g transform="translate(20,20)"><rect width="260" height="170" fill="#f4c27a"/><line x1="0" y1="0" x2="260" y2="0" stroke="#222" stroke-width="5"/>
+${[[45,45,'AA','var(--aa)'],[130,45,'MB','var(--mb)'],[215,45,'Z','var(--z)'],[45,125,'L','var(--li)'],[130,125,'AA','var(--aa)'],[215,125,'D','var(--d)']].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="20" fill="${p[3]}"/><text x="${p[0]}" y="${p[1]+5}" text-anchor="middle" fill="#fff" font-weight="800" font-size="13">${p[2]}</text>`).join('')}
+<text x="130" y="165" text-anchor="middle" font-size="12" fill="#333">vorher: nur 2 Angreifer vorne</text></g>
+<text x="310" y="110" text-anchor="middle" font-size="30">➜</text>
+<g transform="translate(340,20)"><rect width="260" height="170" fill="#f4c27a"/><line x1="0" y1="0" x2="260" y2="0" stroke="#222" stroke-width="5"/>
+${[[45,45,'AA','var(--aa)'],[130,45,'MB','var(--mb)'],[215,45,'D₂','var(--d)'],[45,125,'L','var(--li)'],[130,125,'AA','var(--aa)'],[215,125,'Z₂','var(--z)']].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="20" fill="${p[3]}"/><text x="${p[0]}" y="${p[1]+5}" text-anchor="middle" fill="#fff" font-weight="800" font-size="13">${p[2]}</text>`).join('')}
+<text x="130" y="165" text-anchor="middle" font-size="12" fill="#333">nachher: 3 Angreifer vorne ✓</text></g></svg>
+<div class="svgp">So könnte das bei der SVG aussehen: Für Zuspieler <b>${pn(K().Z[0])}</b> kommt Diagonal <b>${pn(K().D[1])}</b>, für Diagonal <b>${pn(K().D[0])}</b> kommt Zuspieler <b>${pn(K().Z[1])}</b>. (Ein Beispiel zum Verstehen – wer wirklich wechselt, entscheidet ${K().trainer} je nach Spiel.)</div>
+<div class="kenner">Regel-Check: Hin- und Rückwechsel sind 4 von 6 Wechseln pro Satz. Darum macht man den Doppelwechsel meist erst gegen Satzende.</div>
+<h3>2. Der Aufschlagspezialist</h3><p>Ein Spieler mit starkem Aufschlag kommt nur für einen Aufschlag (oder eine Serie) rein. Verliert sein Team den Punkt, geht er wieder raus.</p>
+<h3>3. Annahme- oder Blockspezialist</h3><p>Ist ein Außen in der Annahme wackelig, kommt ein sicherer Annehmer. Oder ein großer Blocker kommt für eine Rotation nach vorne.</p>
+<h3>4. Taktischer oder „Weckruf“-Wechsel</h3><p>Läuft es bei einem Spieler nicht, bekommt er eine Pause – oft nach mehreren Fehlern in Folge.</p>
+<h3>Und die Auszeiten?</h3><ul><li>Gegner macht 2–3 Punkte in Folge → Auszeit, um die Serie zu brechen.</li><li>Kurz vor Satzende, bevor ein starker Aufschläger dran ist → Rhythmus stören („Icing“).</li></ul>`},
+{id:'pipe',ic:'🚇',t:'Profi-Spezial: Pipe & Hinterfeld',lvl:3,pro:1,html:()=>`
+<p>Die <b>Pipe</b> ist ein Hinterfeldangriff über die Mitte, meist vom Außen auf Position 6. Warum ist das so stark?</p>
+<svg viewBox="0 0 340 260" aria-label="Pipe-Angriff"><rect width="340" height="260" rx="14" fill="var(--soft)"/><rect x="20" y="30" width="300" height="210" fill="#f4c27a"/><line x1="20" y1="30" x2="320" y2="30" stroke="#222" stroke-width="5"/><line x1="20" y1="100" x2="320" y2="100" stroke="#fff" stroke-width="3"/>
+<circle cx="240" cy="55" r="17" fill="var(--z)"/><text x="240" y="60" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">Z</text>
+<circle cx="60" cy="60" r="17" fill="var(--aa)"/><text x="60" y="65" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">AA</text>
+<circle cx="160" cy="55" r="17" fill="var(--mb)"/><text x="160" y="60" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">MB</text>
+<circle cx="285" cy="60" r="17" fill="var(--d)"/><text x="285" y="65" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">D</text>
+<circle cx="165" cy="195" r="17" fill="var(--aa)"/><text x="165" y="200" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">AA</text>
+<path d="M165 178 L165 118" stroke="var(--aa)" stroke-width="3" marker-end="url(#pp)"/>
+<path d="M240 55 Q210 80 170 112" stroke="var(--z)" stroke-width="2" stroke-dasharray="4 4" fill="none"/>
+<defs><marker id="pp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--aa)"/></marker></defs>
+<text x="170" y="140" font-size="11" fill="#333">Absprung hinter der 3-m-Linie</text>
+<text x="170" y="255" text-anchor="middle" font-size="11" fill="var(--ink)">4 Angreifer gleichzeitig: AA, MB, D vorne + Pipe hinten</text></svg>
+<ul><li><b>4 Angriffsoptionen</b>: Der Mittelblocker des Gegners muss auf den Schnellangriff springen – und genau dahinter kommt die Pipe. Der Block kommt meist zu spät.</li>
+<li>Typisch nach <b>guter Annahme</b>: Der Außen nimmt an, läuft hinter die 3-m-Linie und greift an. Das heißt: Erst annehmen, dann sofort angreifen – sehr anstrengend.</li>
+<li><b>„Bic“</b> = schnelle Pipe (Back-row quick), Zuspiel flacher und schneller.</li>
+<li>Hinterfeld über Position 1 kommt meist vom <b>Diagonal</b> – darum ist der Diagonal auch hinten gefährlich.</li></ul>
+<h3>Darauf achten in der Halle</h3>
+<ul><li>Läuft beim Aufschlag des Gegners ein Hinterspieler schon zur 3-m-Linie an? → Pipe ist eine Option.</li>
+<li>Springt der gegnerische Mittelblocker mit dem Schnellangriff hoch? → Die Mitte ist frei für die Pipe.</li>
+<li>Pipe-Punkte sind meist ein Zeichen für eine <b>sehr gute Annahme</b> – bei schlechter Annahme geht die Pipe kaum.</li></ul>`},
+{id:'druck',ic:'🌪️',t:'Profi-Spezial: Aufschlagdruck & Float',lvl:3,pro:1,html:()=>`
+<h3>Warum ist der Float (Flatteraufschlag) so gut?</h3>
+<p>Der Ball wird hart, aber <b>ohne Drall</b> getroffen – mit fester Hand, kurz, ohne Durchziehen. Ohne Drall wird die Luft an den Nähten des Balles unregelmäßig um ihn herumgeleitet. Dadurch <b>wackelt</b> der Ball, flattert und kann im letzten Moment <b>wegtauchen oder ausbrechen</b> – wie ein Knuckleball beim Baseball.</p>
+<svg viewBox="0 0 620 200" aria-label="Flugbahn Float gegen Topspin"><rect width="620" height="200" rx="14" fill="var(--soft)"/>
+<line x1="380" y1="60" x2="380" y2="180" stroke="#222" stroke-width="5"/><rect x="20" y="180" width="580" height="8" fill="#f4c27a"/>
+<path d="M40 70 Q250 0 520 175" fill="none" stroke="var(--d)" stroke-width="3"/><text x="40" y="26" font-size="12" fill="var(--d)" font-weight="700">Sprung-Topspin: schnell, berechenbar (rot)</text>
+<path d="M40 90 C150 60 230 50 300 55 S420 70 450 62 S500 95 520 120 S535 150 545 175" fill="none" stroke="var(--aa)" stroke-width="3" stroke-dasharray="6 4"/><text x="40" y="130" font-size="12" fill="var(--aa)" font-weight="700">Float: flach, flattert, bricht spät weg (blau)</text></svg>
+<ul><li><b>Schwer zu lesen:</b> Der Annehmer weiß bis zuletzt nicht genau, wo der Ball ankommt.</li>
+<li><b>Flach übers Netz:</b> Kurze Flugzeit, wenig Zeit zum Reagieren. Der <b>Sprungfloat</b> wird noch höher getroffen und fliegt flacher.</li>
+<li><b>Wenig Risiko:</b> Viel weniger Fehler als beim harten Sprungaufschlag.</li>
+<li><b>Genau platzierbar:</b> zwischen zwei Annehmer, auf den Läufer, kurz hinters Netz.</li></ul>
+<h3>Aufschlagdruck einschätzen</h3>
+<table><tr><th>Woran du es siehst</th><th>Hoher Druck</th><th>Wenig Druck</th></tr>
+<tr><td>Annahme des Gegners</td><td>Zuspieler muss laufen, viele hohe Bälle nach außen</td><td>Ball kommt genau zum Zuspieler, Schnellangriff möglich</td></tr>
+<tr><td>Asse vs. Aufschlagfehler</td><td>Viele Asse, auch einige Fehler</td><td>Kaum Asse, kaum Fehler – „nur reingespielt“</td></tr>
+<tr><td>Freebälle</td><td>Gegner spielt oft nur noch einen Freeball rüber</td><td>Gegner greift fast immer voll an</td></tr>
+<tr><td>Annahme positiv % (Statistik)</td><td>Gegner unter ca. 40 %</td><td>Gegner deutlich über 50 %</td></tr></table>
+<div class="merk">Druck heißt nicht nur „hart“, sondern: Der Gegner kann sein Lieblingssystem nicht spielen.</div>
+<p>Ein Trainer wählt pro Aufschläger: <b>Risiko</b> (Sprungaufschlag, mehr Asse, mehr Fehler) oder <b>Sicherheit</b> (Float, wenig Fehler, gezielt). Bei engem Spielstand am Satzende wird oft sicherer aufgeschlagen.</p>`},
+{id:'statistik',ic:'📊',t:'Tribünen-Wörter & Statistik',lvl:1,html:()=>`
+<table>
+<tr><td><b>Sideout</b></td><td>Punkt bei Annahme – Aufschlagrecht zurückholen.</td></tr>
+<tr><td><b>Break</b></td><td>Punkt bei eigenem Aufschlag.</td></tr>
+<tr><td><b>Ass</b></td><td>Direkter Punkt mit dem Aufschlag.</td></tr>
+<tr><td><b>Transition</b></td><td>Abwehr → Gegenangriff nach einem Block oder einer Abwehr.</td></tr>
+<tr><td><b>Läufer</b></td><td>Zuspieler kommt von hinten zum Zuspielen nach vorne.</td></tr>
+<tr><td><b>Freeball</b></td><td>Gegner kann nur noch leicht rüberspielen – Zeit für einen Spielzug.</td></tr>
+<tr><td><b>Overpass</b></td><td>Annahme fliegt direkt übers Netz – Geschenk für den Gegner.</td></tr>
+<tr><td><b>Angriffs-Effizienz</b></td><td>(Punkte − Fehler − geblockt) ÷ Angriffe. Über 40 % ist stark.</td></tr>
+<tr><td><b>MVP</b></td><td>Wertvollster Spieler – in der VBL nach dem Spiel je Team geehrt.</td></tr>
+<tr><td><b>Challenge</b></td><td>Videobeweis, den der Trainer anfragt.</td></tr>
+</table>
+<div class="merk">Ein guter Tribünen-Satz: „Die müssen jetzt mal einen Sideout machen, sonst läuft die Aufschlagserie weiter.“</div>`}
+];
+
+/* ================= Fragen ================= */
+// [Frage, [richtig, falsch, falsch], Erklärung, Kapitel-ID, Level 0-3]
+const Q=[
+['Wie groß ist ein Volleyballfeld?',['18 × 9 m','18 × 8 m','16 × 9 m'],'18 m lang, 9 m breit – jede Hälfte ist 9 × 9 m.','feld',0],
+['Der Ball berührt die Linie. Was gilt?',['Ball ist „in“','Ball ist „aus“','Ballwechsel wird wiederholt'],'Die Linien gehören zum Feld.','feld',0],
+['Wie hoch ist das Netz bei den Männern?',['2,43 m','2,24 m','2,35 m'],'Männer 2,43 m, Frauen 2,24 m.','feld',0],
+['Wie hoch ist das Netz bei den Frauen?',['2,24 m','2,43 m','2,15 m'],'Frauen 2,24 m.','feld',1],
+['Wie weit ist die Angriffslinie von der Mittellinie entfernt?',['3 m','2 m','4,5 m'],'Die Vorderzone ist 3 m tief.','feld',0],
+['Der Ball berührt die Antenne. Was ist er?',['Aus','In','Ballwechsel wird wiederholt'],'Die Antenne gehört zum Netz und begrenzt den Überquerungssektor – Ball an der Antenne ist aus.','feld',0],
+['Wie viel ragt die Antenne über das Netz hinaus?',['80 cm','1 m','50 cm'],'Die Antenne ist 1,80 m lang, die oberen 80 cm ragen übers Netz.','feld',2],
+['Wie schwer ist ein Volleyball?',['260–280 g','200–220 g','300–320 g'],'Regel 3: 260–280 g, 65–67 cm Umfang.','feld',2],
+['Der Ball berührt im Ballwechsel die Hallendecke. Was gilt laut Regelbuch?',['Ball ist aus','Weiterspielen, wenn er auf der eigenen Seite bleibt','Ballwechsel wird wiederholt'],'Decke = Gegenstand außerhalb des Spiels → aus. (Der Weiterspiel-Test gilt nur bei FIVB-Turnieren.)','feld',2],
+['Wie breit muss die Freizone mindestens sein?',['3 m','1 m','5 m'],'Mindestens 3 m auf allen Seiten.','feld',2],
+['Ab wann ist ein Satz gewonnen?',['25 Punkte mit mindestens 2 Punkten Vorsprung','Genau 25 Punkte','25 Punkte, bei 24:24 entscheidet der nächste Punkt'],'Bei 24:24 geht es weiter, bis einer 2 Punkte vorne ist.','zaehlen',0],
+['Bis wie viele Punkte geht der 5. Satz?',['15','25','21'],'Tie-Break bis 15, mit 2 Punkten Vorsprung.','zaehlen',0],
+['Wann wird im Entscheidungssatz die Seite gewechselt?',['Wenn eine Mannschaft 8 Punkte hat','Bei 10 Punkten','Gar nicht'],'Bei 8 Punkten der führenden Mannschaft, Positionen bleiben gleich.','zaehlen',1],
+['Wie lange dauert die Pause zwischen zwei Sätzen?',['3 Minuten','1 Minute','5 Minuten'],'Alle Pausen dauern 3 Minuten (Veranstalter kann die nach Satz 2 verlängern).','zaehlen',1],
+['Der Gewinner der Auslosung darf wählen …',['Aufschlag/Annahme ODER Seite','Aufschlag/Annahme UND Seite','nur die Seite'],'Er wählt eins von beiden, der Verlierer bekommt den Rest.','zaehlen',1],
+['Wie lange dürfen die Teams gemeinsam am Netz einspielen, wenn sie vorher schon ein eigenes Feld hatten?',['6 Minuten','10 Minuten','3 Minuten'],'6 Minuten, sonst 10 Minuten.','zaehlen',3],
+['Eine Mannschaft weigert sich anzutreten. Ergebnis?',['0:3, jeder Satz 0:25','Spiel wird verlegt','0:3, Satzpunkte offen'],'Regel 6.4.1.','zaehlen',2],
+['Welche Position hat der Spieler hinten rechts?',['1','6','5'],'Hinten: 5 links, 6 Mitte, 1 rechts. Von 1 wird aufgeschlagen.','aufstellung',0],
+['In welche Richtung wird rotiert?',['Im Uhrzeigersinn','Gegen den Uhrzeigersinn','Je nach Trainer'],'2 → 1, 1 → 6, 6 → 5 usw.','aufstellung',0],
+['Wann wird rotiert?',['Wenn die annehmende Mannschaft den Punkt gewinnt','Nach jedem Punkt','Wenn die aufschlagende Mannschaft gewinnt'],'Nur beim Gewinn des Aufschlagrechts (Sideout).','aufstellung',0],
+['Wer muss beim Aufschlag nach der Positionsregel stehen?',['Nur die annehmende Mannschaft','Beide Mannschaften','Nur die aufschlagende Mannschaft'],'Die aufschlagende Mannschaft darf frei stehen, nur die annehmende muss richtig stehen.','aufstellung',2],
+['Woran wird die Position eines Spielers gemessen?',['An den Füßen, die den Boden berühren','Am Kopf','An der Körpermitte'],'Regel 7.4.3: Fußkontakt mit dem Boden.','aufstellung',2],
+['Annehmende Mannschaft: Spieler auf Position 6 steht näher am Netz als Spieler auf 3. Was ist das?',['Positionsfehler','Erlaubt','Rotationsfehler'],'Jeder Hinterspieler muss weiter vom Netz weg sein als sein Vorderspieler.','aufstellung',2],
+['Annehmende Mannschaft: Position 5 steht rechts von Position 6. Was ist das?',['Positionsfehler','Erlaubt, weil hinten','Erlaubt, wenn es der Libero ist'],'In der hinteren Reihe gilt links-nach-rechts: 5 – 6 – 1.','aufstellung',2],
+['Wer kontrolliert die Aufstellung der annehmenden Mannschaft?',['Der 2. Schiedsrichter','Der 1. Schiedsrichter','Der Schreiber'],'Regel 24.3.2.2.','aufstellung',2],
+['Der falsche Spieler schlägt auf. Was folgt?',['Punkt + Aufschlag für den Gegner, Reihenfolge korrigieren','Aufschlag wird wiederholt','Nur Verwarnung'],'Rotationsfehler. Dazu werden eigene Punkte seit dem Fehler gestrichen, wenn der Zeitpunkt feststellbar ist.','aufstellung',2],
+['Der Aufschläger tritt beim Schlag auf die Grundlinie, gleichzeitig steht der Gegner falsch. Was wird gepfiffen?',['Aufschlagfehler','Positionsfehler des Gegners','Doppelfehler'],'Der Fehler des Aufschlägers im Moment des Schlages zählt zuerst.','aufstellung',3],
+['Der Aufschlag ist sauber geschlagen und geht ins Aus. Der Gegner stand falsch. Was zählt?',['Positionsfehler des Gegners','Aufschlagfehler','Doppelfehler'],'Der Positionsfehler passierte im Moment des Schlags, das Aus erst danach.','aufstellung',3],
+['Vor Satzbeginn merkt der 2. SR: Ein Spieler steht auf einer anderen Position als auf dem Aufstellungsbogen.',['Korrigieren, ohne Strafe','Punkt für den Gegner','Wechsel wird abgezogen'],'Regel 7.3.5.1.','stoer',3],
+['Wie viel Zeit hat der Aufschläger nach dem Pfiff?',['8 Sekunden','5 Sekunden','10 Sekunden'],'Regel 12.4.4. Zeichen: 8 Finger.','aufschlag',1],
+['Ein Spieler schlägt vor dem Pfiff auf. Was passiert?',['Annulliert und wiederholt','Aufschlagfehler','Punkt zählt, wenn er gut ist'],'Regel 12.4.5.','aufschlag',2],
+['Der Aufschläger wirft den Ball hoch, lässt ihn aber fallen. Was gilt?',['Aufschlagfehler','Er darf noch einmal','Nur Verwarnung'],'Es ist nur ein Hochwurf erlaubt.','aufschlag',2],
+['Der Aufschlag berührt die Netzkante und fällt ins gegnerische Feld.',['Punkt für den Aufschläger – Netzberührung ist erlaubt','Aufschlagfehler','Wiederholung'],'Der Ball darf beim Überqueren das Netz berühren.','aufschlag',1],
+['Darf der Aufschläger nach dem Sprungaufschlag im Feld landen?',['Ja','Nein','Nur bei Flatteraufschlag'],'Nur beim Absprung/Schlag darf er nicht auf die Linie oder ins Feld treten.','aufschlag',1],
+['Ein Spieler der aufschlagenden Mannschaft hebt die Hände über den Kopf. Was gilt?',['Verboten, bis der Ball übers Netz ist','Erlaubt','Nur dem Libero verboten'],'Regel 12.5.3. Der 1. SR weist zuerst darauf hin.','aufschlag',2],
+['Wann liegt ein Sichtblock vor?',['Wenn Aufschläger UND Flugbahn verdeckt werden','Wenn nur der Aufschläger verdeckt ist','Wenn Spieler nah beieinander stehen'],'Ist einer von beiden sichtbar, ist es kein Sichtblock.','aufschlag',3],
+['Darf man den gegnerischen Aufschlag blocken?',['Nein','Ja','Nur der Mittelblocker'],'Regel 14.5.','aufschlag',1],
+['Wie viele Ballberührungen hat eine Mannschaft (ohne Block)?',['3','4','2'],'Die 4. ist ein Fehler.','ball',0],
+['Bei der Annahme springt der Ball vom Unterarm an die Schulter – in einer Bewegung.',['Erlaubt','Doppelberührung','Fangen'],'Bei der 1. Mannschaftsberührung darf der Ball in einer Aktion nacheinander mehrere Körperteile treffen.','ball',1],
+['Zwei Mitspieler berühren den Ball gleichzeitig. Wie wird gezählt?',['Als 2 Berührungen','Als 1 Berührung','Als Fehler'],'Regel 9.1.2.1 (außer beim Block).','ball',2],
+['Ein Spieler lässt sich von einem Mitspieler hochheben, um den Ball zu spielen.',['Fehler (Schlag mit Hilfestellung)','Erlaubt','Nur im Block erlaubt'],'Erlaubt ist nur, jemanden festzuhalten, damit er keinen Fehler macht.','ball',2],
+['Ein Spieler hält seinen Mitspieler fest, damit er nicht ins Netz fällt.',['Erlaubt','Fehler','Verwarnung'],'Regel 9.1.3.','ball',3],
+['Zuspieler pritscht zum Mitspieler, kurze Doppelberührung in einer Aktion, Ball bleibt im eigenen Feld.',['Kein Fehler','Doppelberührung','Fangen'],'Beim oberen Zuspiel zum Mitspieler wird das nicht gepfiffen, solange es eine Aktion ist.','ball',3],
+['Welches Handzeichen bedeutet „Ball gefangen/geworfen“?',['Unterarm langsam heben, Handfläche nach oben','Zwei Finger zeigen','Arme kreuzen'],'Handzeichen 16.','ball',2],
+['Darf ein Ball, der ins Netz geschlagen wurde, weitergespielt werden?',['Ja, innerhalb der 3 Berührungen','Nein, sofort tot','Nur vom selben Spieler'],'Regel 10.3.1.','ball',1],
+['Zwei Gegner berühren den Ball gleichzeitig über dem Netz, danach ist er auf der Seite von Team A weiter im Spiel. Wie viele Berührungen hat A?',['3','2','1'],'Regel 9.1.2.2.','ball',3],
+['Nach der 1. Berührung fliegt der Ball außen an der Antenne vorbei in die gegnerische Freizone.',['Darf zurückgeholt werden, außen herum auf derselben Seite','Ball ist sofort aus','Darf zurückgeholt werden, auch zwischen den Antennen'],'Regel 10.1.2: zurück durch den Außenraum auf derselben Seite.','netz',3],
+['Nach der 2. Berührung fliegt der Ball außen an der Antenne vorbei in die gegnerische Freizone.',['Aus, sobald er die Netzebene überquert','Darf zurückgeholt werden','Wiederholung'],'Zurückholen darf man nur nach der 1. Berührung.','netz',3],
+['Der Ball fliegt komplett unter dem Netz durch ins andere Feld.',['Fehler – aus','Gut','Wiederholung'],'Regel 8.4.5.','netz',1],
+['Ein Spieler berührt beim Blocken das Netz zwischen den Antennen.',['Fehler','Erlaubt, wenn er den Ball nicht berührt','Nur Fehler bei Berührung der Netzkante'],'Netzberührung beim Spielen des Balles (Absprung bis Landung) ist ein Fehler.','netz',1],
+['Ein Spieler berührt das Netz außerhalb der Antenne, ohne das Spiel zu stören.',['Kein Fehler','Fehler','Verwarnung'],'Regel 11.3.2.','netz',2],
+['Ein Angriff wird ins Netz geschlagen, das Netz berührt dadurch den Blocker.',['Kein Fehler','Netzfehler des Blockers','Doppelfehler'],'Regel 11.3.3.','netz',2],
+['Ein Fuß ist über der Mittellinie, die Ferse berührt noch die Linie.',['Erlaubt','Fehler','Erlaubt nur beim Block'],'Ein Teil des Fußes muss die Linie berühren oder direkt über ihr sein.','netz',1],
+['Ein Spieler steht mit dem ganzen Fuß im gegnerischen Feld.',['Fehler','Erlaubt, wenn er nicht stört','Nur Verwarnung'],'Regel 11.4.3.','netz',1],
+['Ein Spieler landet mit dem Knie im gegnerischen Feld und stört niemanden.',['Erlaubt','Fehler','Verwarnung'],'Körperteile oberhalb der Füße dürfen drüben sein, wenn sie nicht stören.','netz',2],
+['Ein Blocker greift übers Netz und berührt den Ball, NACHDEM der Gegner angegriffen hat.',['Erlaubt','Übergreifen – Fehler','Nur erlaubt mit einer Hand'],'Regel 11.1.1/14.3.','netz',1],
+['Ein Blocker berührt im gegnerischen Raum das Zuspiel des Gegners (kein Angriff, Ball wäre beim Gegner geblieben).',['Fehler – Übergreifen','Erlaubt','Doppelfehler'],'Regel 14.6.1: Erst nach dem gegnerischen Angriffsschlag.','netz',3],
+['Nach dem eigenen Angriffsschlag schwingt die Hand übers Netz. Den Ball hat er im eigenen Raum getroffen.',['Erlaubt','Fehler','Nur beim Leger erlaubt'],'Regel 11.1.2.','netz',2],
+['Wann ist ein Angriffsschlag „ausgeführt“?',['Wenn der Ball die Netzebene ganz überquert oder ein Gegner ihn berührt','Wenn der Angreifer den Ball trifft','Wenn der Ball den Boden berührt'],'Regel 13.1.3.','angriff',3],
+['Ein Hinterspieler springt hinter der 3-m-Linie ab, landet vorne und schlägt den Ball hoch übers Netz.',['Erlaubt','Fehler','Nur erlaubt, wenn er der Diagonal ist'],'Absprung entscheidet, Landung vorne ist ok.','angriff',1],
+['Ein Hinterspieler greift in der Vorderzone an, der Ball ist komplett über der Netzkante und fliegt rüber.',['Angriffsfehler','Erlaubt','Erlaubt, wenn der Gegner berührt'],'Regel 13.3.3.','angriff',2],
+['Der Libero pritscht in der Vorderzone, der Angreifer schlägt den Ball oberhalb der Netzkante.',['Fehler','Erlaubt','Erlaubt, wenn der Libero beidhändig spielt'],'Regel 13.3.6.','angriff',3],
+['Der Libero baggert in der Vorderzone zu, der Angreifer schlägt oberhalb der Netzkante.',['Erlaubt','Fehler','Nur Hinterspieler dürfen das'],'Die Einschränkung gilt nur für das obere Zuspiel (Pritschen) des Liberos vorne.','angriff',3],
+['Ein Spieler greift den gegnerischen Aufschlag in der Vorderzone oberhalb der Netzkante an.',['Fehler','Erlaubt','Erlaubt nur für Vorderspieler'],'Regel 13.3.4.','angriff',3],
+['Darf man einen Leger (Ball nur antippen) spielen?',['Ja, wenn er sauber getroffen und nicht geführt wird','Nein, nie','Nur der Zuspieler'],'Regel 13.1.2.','angriff',1],
+['Zählt eine Blockberührung als Mannschaftsberührung?',['Nein','Ja','Nur beim Einerblock'],'Nach dem Block hat die Mannschaft wieder 3 Berührungen.','block',1],
+['Darf der Blockspieler nach seiner Blockberührung den nächsten Ball spielen?',['Ja','Nein','Nur wenn ein Mitspieler vorher berührt hat'],'Regel 14.4.2.','block',2],
+['Ein Hinterspieler blockt mit und berührt den Ball.',['Fehler','Erlaubt','Erlaubt, wenn er hinter der 3-m-Linie stand'],'Nur Vorderspieler dürfen einen Block vollenden.','block',1],
+['Der Ball geht vom Block ins Aus.',['Punkt für die angreifende Mannschaft','Punkt für die blockende Mannschaft','Wiederholung'],'Block-out!','block',0],
+['Der Libero springt am Netz zum Block hoch, berührt den Ball aber nicht.',['Fehler – Blockversuch des Liberos','Erlaubt, weil keine Berührung','Verwarnung'],'Regel 14.6.6: Schon der Versuch ist verboten.','block',2],
+['Wie viele Liberos dürfen im Spielbericht stehen?',['Bis zu 2','Nur 1','Bis zu 3'],'Regel 19.1.1. Auf dem Feld immer nur einer.','libero',1],
+['Darf der Libero aufschlagen?',['Nein','Ja','Nur im 5. Satz'],'Regel 19.3.1.3.','libero',0],
+['Zählt ein Libero-Austausch als Wechsel?',['Nein','Ja','Nur der erste im Satz'],'Unbegrenzt, aber mit abgeschlossenem Ballwechsel dazwischen.','libero',1],
+['Wo findet der Libero-Austausch statt?',['In der Libero-Austauschzone an der Bankseite','In der Wechselzone','Überall'],'Seitenlinie an der Bankseite, zwischen Angriffslinie und Grundlinie.','libero',2],
+['Wann darf der Libero zu Satzbeginn aufs Feld?',['Nachdem der 2. SR die Aufstellung kontrolliert hat','Sofort mit dem Team','Erst nach dem 1. Punkt'],'Regel 19.3.2.3.','libero',2],
+['Der Libero tauscht nach dem Aufschlagpfiff, aber vor dem Schlag (erstes Mal).',['Nicht zurückweisen, danach Hinweis an den Kapitän','Verzögerungsstrafe','Punkt für den Gegner'],'Regel 19.3.2.5. Beim nächsten Mal Verzögerungssanktion.','libero',3],
+['Der einzige Libero ist verletzt. Was ist möglich?',['Ein Spieler, der nicht auf dem Feld steht, wird für den Rest des Spiels neuer Libero','Das Team spielt ohne Libero weiter, Neubenennung verboten','Ein beliebiger Feldspieler wird Libero und wechselt hin und her'],'Neubenennung (Regel 19.4).','libero',3],
+['Darf der Libero Mannschaftskapitän sein?',['Ja','Nein','Nur in der Jugend'],'Ja, das ist erlaubt.','libero',3],
+['Wie viele Auszeiten hat jede Mannschaft pro Satz?',['2 à 30 Sekunden','1 à 60 Sekunden','3 à 30 Sekunden'],'Regel 15.1/15.4.','wechsel',0],
+['Wie viele Wechsel hat jede Mannschaft pro Satz?',['6','5','8'],'Regel 15.1. (8 sind nur ein FIVB-Test 2026.)','wechsel',1],
+['Startspieler A wurde gegen Ersatz X getauscht. Später geht X raus. Wer darf rein?',['Nur A','Jeder Ersatzspieler','Jeder außer dem Libero'],'Ein Ersatzspieler darf nur durch „seinen“ Startspieler ersetzt werden.','wechsel',2],
+['Startspieler A ist zurück auf dem Feld. Darf er im selben Satz noch einmal raus?',['Nein','Ja, einmal','Ja, unbegrenzt'],'Einmal raus, einmal rein pro Satz.','wechsel',2],
+['Darf eine Mannschaft in derselben Unterbrechung zweimal nacheinander Wechsel beantragen?',['Nein, dazwischen muss ein Ballwechsel liegen','Ja','Nur mit Auszeit dazwischen'],'Regel 15.2.2/15.2.3. Mehrere Spieler in EINEM Antrag sind erlaubt.','wechsel',2],
+['Dürfen in einer Unterbrechung Auszeit und Wechsel derselben Mannschaft aufeinander folgen?',['Ja','Nein','Nur im 5. Satz'],'Regel 15.2.1.','wechsel',3],
+['Wann beginnt ein Wechselantrag?',['Wenn der Ersatzspieler spielbereit die Wechselzone betritt','Wenn der Trainer das Handzeichen zeigt','Wenn der Schreiber hupt'],'Regel 15.10.3.1.','wechsel',3],
+['Ein Ersatzspieler kommt im Trainingsanzug in die Wechselzone.',['Wechsel abgelehnt + Verzögerungssanktion','Auszeit für das Team','Wechsel wird genehmigt'],'Regel 15.10.3.2.','wechsel',3],
+['Wer darf eine Auszeit beantragen?',['Der Trainer (ohne Trainer: der Spielkapitän)','Jeder Spieler','Nur der Kapitän'],'Regel 15.3.1.','wechsel',2],
+['Ein Spieler verletzt sich, ein normaler Wechsel ist nicht möglich.',['Ausnahmewechsel: jeder Spieler, der nicht auf dem Feld ist (außer Libero)','Die Mannschaft ist sofort unvollständig','Der Libero kommt für ihn'],'Regel 15.7. Der Verletzte darf im Spiel nicht mehr zurück.','wechsel',3],
+['Wie lange ist die Erholungszeit für einen Verletzten, der nicht ersetzt werden kann?',['3 Minuten, einmal pro Spieler','5 Minuten','1 Minute pro Satz'],'Regel 17.1.2.','wechsel',3],
+['Erster unberechtigter Antrag (3. Auszeit), das Spiel wird nicht verzögert.',['Zurückweisen, im Spielbericht eintragen, keine Strafe','Verzögerungsverwarnung','Punkt für den Gegner'],'Regel 15.11.2.','verz',3],
+['Die Mannschaft stellt ihren zweiten unberechtigten Antrag im Spiel.',['Spielverzögerung','Wieder nur Eintrag','Hinausstellung'],'Regel 15.11.3.','verz',3],
+['Erste Spielverzögerung einer Mannschaft. Sanktion?',['Verzögerungsverwarnung (gelbe Karte am Handgelenk)','Verzögerungsbestrafung','Keine'],'Regel 16.2.2. Zeichen 25.','verz',3],
+['Zweite Spielverzögerung (anderer Spieler, anderer Satz).',['Verzögerungsbestrafung: Punkt + Aufschlag Gegner','Wieder Verwarnung, weil neuer Satz','Disqualifikation'],'Verzögerungssanktionen gelten das ganze Spiel für das Team.','verz',3],
+['Eine Verzögerungsbestrafung wird zwischen zwei Sätzen ausgesprochen. Wann zählt sie?',['Im nächsten Satz','Gar nicht','Im vorherigen Satz'],'Regel 16.2.4.','verz',3],
+['Was ist die erste Stufe bei geringfügigem Fehlverhalten?',['Mündliche Ermahnung über den Spielkapitän','Gelbe Karte','Rote Karte'],'Regel 21.1.','sanktion',2],
+['Was bedeutet die gelbe Karte bei Fehlverhalten?',['Keine Strafe, aber Eintrag: Das Team ist an der Grenze','Punkt für den Gegner','Raus für einen Satz'],'Regel 21.1 Stufe 2.','sanktion',2],
+['Rote Karte allein (Bestrafung) – was folgt?',['Punkt + Aufschlag für den Gegner','Spieler muss raus','Nichts'],'Regel 21.3.1.','sanktion',1],
+['Rote und gelbe Karte ZUSAMMEN in einer Hand bedeutet …',['Hinausstellung für den Rest des Satzes','Disqualifikation','Bestrafung'],'Regel 21.3.2.','sanktion',2],
+['Rote und gelbe Karte GETRENNT (eine pro Hand) bedeutet …',['Disqualifikation für den Rest des Spiels','Hinausstellung','Verwarnung'],'Regel 21.3.3.','sanktion',2],
+['Ein Spieler beleidigt den Schiedsrichter (zum ersten Mal).',['Hinausstellung','Bestrafung','Nur gelbe Karte'],'Erstes beleidigendes Verhalten = Hinausstellung, ohne Vorwarnung.','sanktion',3],
+['Ein Spieler schubst einen Gegner absichtlich.',['Disqualifikation','Hinausstellung','Bestrafung'],'Tätlichkeit = Disqualifikation.','sanktion',2],
+['Ist eine Bestrafung (rote Karte) möglich ohne vorherige Verwarnung?',['Ja','Nein','Nur im 5. Satz'],'Die Sanktionen hängen von der Schwere ab, nicht von einer Vorwarnung.','sanktion',3],
+['Für wie lange gelten persönliche Sanktionen?',['Für das ganze Spiel','Nur für den Satz','Für die ganze Saison'],'Regel 21.4.1 – und sie werden bei Wiederholung härter.','sanktion',3],
+['Wer darf mit dem Schiedsrichter sprechen, wenn der Ball aus dem Spiel ist?',['Nur der Spielkapitän','Jeder Spieler','Nur der Trainer'],'Regel 5.1.2.','sanktion',1],
+['Hinausstellung: Was passiert mit dem Spielstand?',['Kein Punkt für den Gegner, der Spieler muss raus','Punkt für den Gegner','Satz verloren'],'Nur die Bestrafung (rot allein) gibt einen Punkt.','sanktion',3],
+['Wer entscheidet hauptsächlich über Netzberührungen auf der Block-Seite?',['Der 2. Schiedsrichter','Der 1. Schiedsrichter','Der Linienrichter'],'Regel 24.3.2.3.','sr',3],
+['Wer pfeift Übertreten der Mittellinie?',['Der 2. Schiedsrichter','Der Schreiber','Der Linienrichter'],'Regel 24.3.2.1.','sr',2],
+['Wer gibt den Aufschlag frei?',['Der 1. Schiedsrichter','Der 2. Schiedsrichter','Der Schreiber'],'Regel 12.3.','sr',0],
+['Der 1. SR pfeift einen Fehler. Welche Reihenfolge der Zeichen?',['Aufschlagende Mannschaft → Art des Fehlers → Spieler','Art des Fehlers → Spieler → Mannschaft','Spieler → Mannschaft → Art'],'Regel 22.2.3.1.','sr',3],
+['Der 2. SR pfeift einen Fehler. Was zeigt er zuerst?',['Die Art des Fehlers','Die aufschlagende Mannschaft','Gar nichts'],'Dann Spieler, dann folgt er dem 1. SR beim Zeigen der aufschlagenden Mannschaft.','sr',3],
+['Welches Zeichen bedeutet Doppelfehler?',['Beide Daumen hoch','Arme gekreuzt','Zwei Finger'],'Handzeichen 23. Der Ballwechsel wird wiederholt.','sr',2],
+['Was bedeutet: Unterarme kreisen umeinander?',['Wechsel','Seitenwechsel','Auszeit'],'Handzeichen 5.','sr',1],
+['Was bedeutet das „T“ mit den Händen?',['Auszeit','Wechsel','Satzende'],'Handzeichen 4.','sr',0],
+['Was bedeutet: Unterarme senkrecht hoch, Handflächen zum Körper?',['Ball aus','Blockfehler','Ball in'],'Handzeichen 15.','sr',1],
+['Was bedeutet: Beide Arme senkrecht hoch, Handflächen nach vorne?',['Blockfehler oder Sichtblock','Ball aus','Doppelfehler'],'Handzeichen 12.','sr',2],
+['Welches Zeichen zeigt eine Doppelberührung?',['Zwei Finger gespreizt','Vier Finger','Daumen hoch'],'Handzeichen 17.','sr',1],
+['Welches Zeichen zeigt eine Ballberührung (Touch) an?',['Mit der Handfläche über die Fingerspitzen der anderen Hand streichen','Arm zur Seite','Daumen hoch'],'Handzeichen 24.','sr',2],
+['Wer meldet Rotationsfehler zuerst?',['Der Schreiber','Der 1. SR','Der Trainer'],'Der Schreiber kontrolliert die Aufschlagreihenfolge (Regel 27.2.2.2).','sr',3],
+['Linienrichter hebt die Fahne und legt die freie Hand oben drauf. Was heißt das?',['Ball wurde berührt (Touch)','Ball aus','Nicht gesehen'],'Linienrichter-Zeichen 3.','sr',3],
+['Wer gehört im NWVV mindestens zum Schiedsgericht eines Pflichtspiels?',['1. SR, 2. SR, Schreiber, mind. 2 Linienrichter','Nur der 1. SR','1. und 2. SR'],'NWVV-Schiedsrichterordnung 3.2.1.','sr',3],
+['Während des Ballwechsels rollt ein zweiter Ball aufs Feld.',['Sofort unterbrechen, Ballwechsel wiederholen','Weiterspielen','Punkt für die Mannschaft ohne Schuld'],'Störung von außen (Regel 17.2).','stoer',2],
+['Von der Tribüne fliegt ein Gegenstand aufs Feld (im Ballwechsel).',['Unterbrechen und wiederholen, dann über den Heim-Kapitän die Zuschauer ermahnen','Weiterspielen','Punkt für die Gastmannschaft'],'Störung von außen; außerhalb des Wettkampfbereichs wirkt der Schiri über Ausrichter/Kapitän.','stoer',3],
+['Ein Spieler, der nicht im Spielbericht steht, wird auf dem Feld entdeckt.',['Gegner bekommt Punkt + Aufschlag, eigene Punkte seit seinem Einsatz werden gestrichen','Er wird nachgetragen','Nur Verwarnung'],'Regel 7.3.5.4.','stoer',3],
+['Kann die Mannschaftsliste geändert werden, nachdem Trainer und Kapitän unterschrieben haben?',['Nein','Ja, bis zum ersten Aufschlag','Ja, mit Zustimmung des 2. SR'],'Regel 4.1.3.','stoer',3],
+['Wie lange darf ein Spiel insgesamt unterbrochen sein, damit es mit gleichem Spielstand weitergeht?',['Bis zu 4 Stunden','Bis zu 1 Stunde','Bis zu 24 Stunden'],'Regel 17.3. Über 4 Stunden: Spiel wird neu angesetzt.','stoer',3],
+['Was machst du als 1. SR zuerst, wenn du einen Fehler siehst?',['Pfeifen, dann das Handzeichen zeigen','Erst zeigen, dann pfeifen','Zum 2. SR schauen und warten'],'Erst Pfiff, dann Zeichen: Team – Fehler – Spieler.','praxis',0],
+['Wer stellt bei einem Jugend-Spieltag mit mehreren Teams oft das Schiedsgericht?',['Die gerade spielfreie Mannschaft','Immer der Gastgeber-Trainer','Die Eltern'],'NWVV-Schiedsrichterordnung 3.2.2.','praxis',0],
+['Was prüfst du vor dem Spiel am Netz?',['Höhe in der Mitte, Antennen über den Seitenlinien, Spannung','Nur die Farbe','Nichts, das macht der Hausmeister'],'Aufgabe des Schiedsgerichts vor dem Spiel.','praxis',1],
+['Auf welcher Seite steht der 2. SR beim Aufschlag?',['Auf der Seite der annehmenden Mannschaft','Auf der Seite des Aufschlägers','Immer neben dem Schreiber'],'Er kontrolliert die Aufstellung der Annahme.','praxis',2],
+['Der 2. SR genehmigt eine Auszeit. Was macht er?',['Pfiff, Zeichen „T“, auf das Team zeigen, 30 s stoppen','Nur nicken','Hupe drücken und weggehen'],'Er kontrolliert auch die Dauer.','praxis',1],
+['Wann meldet der 2. SR die Anzahl der Wechsel an Trainer und 1. SR?',['Beim 5. und 6. Wechsel','Bei jedem Wechsel','Nie'],'Regel 24.2.7 – auch die 2. Auszeit.','praxis',3],
+['Was macht der Schreiber, wenn der falsche Spieler aufschlägt?',['Er meldet es sofort nach dem Aufschlag','Er wartet bis Satzende','Nichts'],'Er kontrolliert die Aufschlagreihenfolge.','praxis',2],
+['Wer unterschreibt am Ende den Spielbericht?',['Schreiber, Kapitäne und Schiedsrichter','Nur der 1. SR','Nur die Trainer'],'Erst Schreiber, dann Kapitäne, dann die Schiris.','praxis',2],
+['Du bist dir nicht sicher, ob der Ball auf der Linie war. Was tust du?',['Zum Linienrichter schauen','Raten','Ballwechsel wiederholen lassen'],'Linienrichter zeigen in/aus mit der Fahne.','praxis',0],
+['Wann darf der Libero zu Satzbeginn rein?',['Wenn der 2. SR die Aufstellung mit dem Bogen geprüft hat','Sofort','Nach dem ersten Punkt'],'Erst Kontrolle, dann Libero.','praxis',1],
+['Ein Spieler sagt „Das war doch kein Fehler!“. Wer darf mit dir diskutieren?',['Nur der Spielkapitän, wenn der Ball tot ist','Jeder Spieler','Die Zuschauer'],'Der Spielkapitän darf um eine Erklärung bitten.','praxis',0],
+['Pfiff-Trainer: Ein Spieler fängt den Ball beim Pritschen. Welches Zeichen?',['Unterarm langsam heben, Handfläche oben','Zwei Finger','Arme kreuzen'],'Zeichen 16 „Fangen“.','praxis',1],
+['Pfiff-Trainer: Team A berührt den Ball viermal. Welches Zeichen?',['Vier Finger','Zwei Finger','Daumen hoch'],'Zeichen 18.','praxis',0],
+['Pfiff-Trainer: Ein Blocker berührt das Netz. Welches Zeichen?',['Auf die Netzseite des Fehlers zeigen','Hand übers Netz, Handfläche nach unten','Arme senkrecht hoch'],'Zeichen 19 „Netzberührung“.','praxis',1],
+['Pfiff-Trainer: Ein Spieler tritt mit dem ganzen Fuß über die Mittellinie. Welches Zeichen?',['Auf die Mittellinie zeigen','Zeigefinger kreisen','Zwei Finger'],'Zeichen 22.','praxis',1],
+['Pfiff-Trainer: Die Annahme steht falsch. Welches Zeichen zeigt der 2. SR?',['Zeigefinger macht einen Kreis','Arme kreuzen','Daumen hoch'],'Zeichen 13 „Positionsfehler“.','praxis',1],
+['Pfiff-Trainer: Der Ball landet hinter der Grundlinie. Welches Zeichen?',['Unterarme senkrecht hoch, Handflächen zum Körper','Arm auf den Boden zeigen','Arme kreuzen'],'Zeichen 15 „Aus“.','praxis',0],
+['Pfiff-Trainer: Der Satz ist zu Ende. Welches Zeichen?',['Unterarme vor der Brust kreuzen','T mit den Händen','Daumen hoch'],'Zeichen 9.','praxis',1],
+['Wo werden SR-Lizenzen im NWVV geführt?',['In SAMS als eLizenz','Nur auf Papier beim Verein','Auf der DVV-Homepage'],'NWVV-Schiedsrichterordnung 4.2.','pruefung',1],
+['Was muss man im praktischen Teil der D-Prüfung machen?',['Als 1. SR, 2. SR und Schreiber tätig sein','Nur als Linienrichter','Ein Spiel als 1. SR leiten'],'NWVV-Leitfaden D-Lehrgang.','pruefung',1],
+['Wie viele Fragen müssen in der D-Theorieprüfung (laut NWVV-Leitfaden) richtig sein?',['40 von 50','30 von 50','45 von 50'],'80 % in 40 Minuten.','pruefung',1],
+['Wie lange gilt eine D-Lizenz?',['Jeweils für 2 Spielzeiten','1 Jahr','Für immer'],'NWVV-SRO 6.1.1; dazu Fortbildung innerhalb von 2 Jahren.','pruefung',2],
+['Darf das Schiedsgericht während des Einsatzes Alkohol trinken?',['Nein','Ja, in der Satzpause','Nur nach dem 3. Satz'],'NWVV-SRO 3.2.4 – verantwortlich ist der 1. SR.','pruefung',1]
+];
+const TQ=[
+['Warum heißt der Diagonalangreifer „diagonal“?',['Er steht in der Rotation diagonal gegenüber dem Zuspieler','Er schlägt immer diagonal','Er läuft diagonal übers Feld'],'Zuspieler auf 1 → Diagonal auf 4: eine Diagonale.','pos',0],
+['Welche Spieler stehen im 5:1 jeweils gegenüber (3 Positionen auseinander)?',['Z–D, AA–AA, MB–MB','Z–L, AA–D, MB–MB','Z–MB, D–AA, AA–MB'],'So ist von jedem Paar immer einer vorne und einer hinten.','pos',1],
+['Was bedeutet „5:1-System“?',['1 Zuspieler, 5 Angreifer','5 Annehmer, 1 Blocker','5 Wechsel, 1 Auszeit'],'Standard in der Bundesliga.','system',0],
+['Für wen kommt der Libero meistens?',['Für den Mittelblocker, wenn er hinten ist','Für den Zuspieler','Für den Diagonal'],'Mitten sind große Blocker, aber selten gute Annehmer.','pos',0],
+['Was ist ein „Läufer“?',['Der Zuspieler, der von hinten nach vorne zum Zuspielen läuft','Ein Angreifer, der zum Leger läuft','Der Ballholer'],'Ist der Zuspieler hinten, sind vorne 3 Angreifer.','system',1],
+['Wie viele Angreifer hat ein 5:1-Team vorne, wenn der Zuspieler hinten steht?',['3','2','4'],'Darum sind diese Rotationen meist die stärkeren.','system',1],
+['Was ist ein Doppelwechsel?',['Zuspieler und Diagonal werden gleichzeitig getauscht, um 3 Angreifer vorne zu haben','Zwei Mitten tauschen','Libero und Ersatzlibero tauschen'],'Zuspieler vorne raus → Diagonal rein; Diagonal hinten raus → Zuspieler rein.','wechseltak',2],
+['Wie viele der 6 Wechsel kostet ein Doppelwechsel mit Rückwechsel?',['4','2','6'],'2 rein, 2 zurück.','wechseltak',3],
+['Was ist ein Sideout?',['Punkt der annehmenden Mannschaft','Ball ins Seitenaus','Wechsel an der Seitenlinie'],'Danach rotiert das Team und schlägt auf.','statistik',1],
+['Was ist ein Break-Punkt?',['Punkt bei eigenem Aufschlag','Punkt nach einer Auszeit','Ein Netzfehler'],'Breaks entscheiden Sätze.','statistik',1],
+['Was ist eine „Pipe“?',['Hinterfeldangriff über die Mitte','Schnellangriff der Mitte','Aufschlag kurz hinters Netz'],'Meist vom Außen, Absprung hinter der 3-m-Linie.','angriffe',2],
+['Was ist ein Schnellangriff (1. Tempo)?',['Die Mitte springt ab, bevor der Ball beim Zuspieler ist','Ein hoher Ball nach außen','Ein Aufschlag im Sprung'],'Ganz schwer zu blocken.','angriffe',2],
+['Was macht ein Angreifer beim „Block-out“?',['Er schlägt absichtlich an die Blockhände, sodass der Ball ins Aus geht','Er schlägt neben den Block','Er spielt einen Leger'],'Punkt für den Angreifer.','angriffe',1],
+['Warum schlagen Teams oft zwischen zwei Annehmer?',['Damit Unklarheit entsteht, wer annimmt','Weil das Feld dort kürzer ist','Weil es Pflicht ist'],'Klassisches Ziel.','aufschlagtak',1],
+['Warum schlagen Teams gern auf Position 1 auf, wenn der Zuspieler dort steht?',['Damit der Läufer beim Nach-vorne-Laufen gestört wird','Weil es Regel ist','Weil der Libero dort steht'],'Der Zuspieler muss erst annehmen oder ausweichen.','aufschlagtak',2],
+['Was heißt „Read-Block“?',['Die Blocker warten, wohin der Zuspieler stellt, und laufen dann hin','Die Blocker springen sofort mit der Mitte','Ein Block ohne Hände'],'Standard in der Bundesliga.','blocktak',2],
+['Warum nehmen Trainer eine Auszeit, wenn der Gegner 3 Punkte in Folge macht?',['Um die Aufschlagserie zu unterbrechen','Weil das Pflicht ist','Damit der Libero wechseln kann'],'Rhythmus brechen!','wechseltak',1],
+['Was ist ein Aufschlagspezialist?',['Ein Spieler, der nur für den Aufschlag eingewechselt wird','Der Kapitän','Der Libero'],'Verliert sein Team den Punkt, geht er meist wieder raus.','wechseltak',1],
+['Was misst die Angriffs-Effizienz?',['(Punkte − Fehler − geblockt) ÷ Angriffe','Punkte ÷ Spiele','Asse ÷ Aufschläge'],'Über 40 % ist stark.','statistik',3],
+['Warum ist ein Flatteraufschlag (Float) so schwer anzunehmen?',['Er hat keinen Drall, flattert und bricht spät weg','Er ist immer der schnellste Aufschlag','Er darf nicht mit Pritschen angenommen werden'],'Ohne Drall wird der Ball von der Luft unruhig hin- und hergeschoben.','druck',2],
+['Was ist der große Vorteil des Floats gegenüber dem harten Sprungaufschlag?',['Wenig Fehler, trotzdem schwer anzunehmen','Mehr Asse','Er zählt doppelt'],'Sicherheit plus Unruhe für die Annahme.','druck',2],
+['Woran erkennst du, dass ein Team mit viel Aufschlagdruck spielt?',['Der gegnerische Zuspieler muss oft laufen, viele hohe Bälle nach außen','Der Aufschlag kommt immer genau zum Libero','Es gibt keine Aufschlagfehler'],'Druck = Gegner kann sein System nicht spielen.','druck',3],
+['Warum ist eine Pipe so schwer zu blocken?',['Der gegnerische Mittelblocker springt oft mit dem Schnellangriff und kommt zu spät','Weil sie von unten gespielt wird','Weil Blocken gegen die Pipe verboten ist'],'4 Angriffsoptionen gleichzeitig.','pipe',3],
+['Von wo springt der Spieler bei der Pipe ab?',['Hinter der 3-m-Linie','Direkt am Netz','Aus der Aufschlagzone'],'Er ist Hinterspieler – Absprung hinter der Linie.','pipe',2],
+['Wann klappt eine Pipe meistens nur?',['Nach einer guten Annahme','Nach einem Aufschlagfehler','Nur im 5. Satz'],'Bei schlechter Annahme muss hoch nach außen gestellt werden.','pipe',3],
+['Wie spielst du einen tiefen, harten Ball am besten?',['Baggern','Pritschen','Fangen'],'Bagger = unteres Zuspiel für tiefe Bälle.','technik',0],
+['Welche Technik nutzt ein Zuspieler meistens?',['Pritschen (oberes Zuspiel)','Baggern','Schmettern'],'Pritschen ist genauer.','technik',0],
+['Was ist ein Overpass?',['Die Annahme fliegt direkt übers Netz','Ein Pass über drei Spieler','Ein zweiter Ball des Zuspielers'],'Geschenk für den Gegner.','statistik',2]
+];
+const ALLQ=Q.map((q,i)=>({id:'r'+i,q:q[0],a:q[1],x:q[2],c:q[3],l:q[4],k:'regel'})).concat(TQ.map((q,i)=>({id:'t'+i,q:q[0],a:q[1],x:q[2],c:q[3],l:q[4],k:'taktik'})));
+const CHAP=Object.fromEntries(RULES.map(r=>[r.id,{...r,k:'regeln'}]).concat(TACT.map(t=>[t.id,{...t,k:'taktik'}])));
+
+/* ================= Level-Check ================= */
+const LCHK=[
+['Wie viele Ballberührungen hat ein Team (ohne Block)?',['3','4','2'],0],
+['Ein Hinterspieler springt hinter der 3-m-Linie ab und landet vorne. Darf er hoch angreifen?',['Ja','Nein','Nur der Libero'],1],
+['Was bedeutet Rot + Gelb zusammen in einer Hand?',['Hinausstellung für den Satz','Disqualifikation','Punkt für den Gegner'],1],
+['Warum macht ein Trainer einen Doppelwechsel (Zuspieler + Diagonal)?',['Damit vorne 3 Angreifer stehen','Weil die beiden müde sind','Weil es die Regel nach Satzhälfte so will'],2],
+['Annehmende Mannschaft: Position 6 steht beim Aufschlag näher am Netz als Position 3.',['Positionsfehler','Erlaubt','Rotationsfehler'],2],
+['Muss die aufschlagende Mannschaft beim Aufschlag nach der Positionsregel stehen?',['Nein, sie darf frei stehen','Ja, genau wie die Annahme','Nur die Vorderspieler'],3],
+['Nach der 2. Berührung fliegt der Ball außen an der Antenne vorbei in die gegnerische Freizone. Was gilt?',['Sofort aus','Darf zurückgeholt werden','Wiederholung'],3],
+['Erster unberechtigter Antrag (3. Auszeit), keine Verzögerung. Was passiert?',['Abweisen, eintragen, keine Strafe','Verzögerungsverwarnung','Punkt für den Gegner'],3]
+];
+
+/* ================= Router ================= */
+let VIEW='home';
+const app=document.getElementById('app');
+function go(v,arg){VIEW=v;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));window.scrollTo(0,0);
+ if(!P()&&v!=='profile'){return renderProfiles()}
+ ({home:renderHome,regeln:()=>renderChapters('regeln',arg),taktik:()=>renderChapters('taktik',arg),rot:renderRot,quiz:renderQuizMenu,rang:renderRang,profile:renderProfiles,level:renderLevel})[v]()}
+document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
+document.getElementById('hdrProf').onclick=()=>go('profile');
+
+/* ---------- Profile ---------- */
+const EMOS=['🏐','🦁','🐺','🦅','🐬','🐯','🦊','🐻','⚡','🔥','⭐','🚀'];
+function renderProfiles(){
+ let em=EMOS[Math.floor(Math.random()*EMOS.length)];
+ app.innerHTML=`<h1>Wer lernt?</h1><p class="mut">Jeder bekommt ein eigenes Profil mit eigenem Level, XP und Fehlerliste. Alles bleibt auf diesem Gerät.</p>
+ <div id="plist">${DB.profiles.map(p=>`<button class="prof" data-id="${p.id}"><span class="avatar">${p.emoji}</span><span><b style="font-family:var(--disp);font-size:20px">${esc(p.name)}</b><br><span class="mut" style="font-size:14px">${p.level==null?'Level-Check offen':LEVELS[p.level].e+' '+LEVELS[p.level].n} · ${p.xp} XP</span></span></button>`).join('')}</div>
+ <div class="card"><h3>Neues Profil</h3><input type="text" id="pname" placeholder="Name, z. B. Finn" maxlength="20">
+ <p class="mut" style="margin:10px 0 4px">Bild aussuchen:</p><div class="emo" id="pemo">${EMOS.map(e=>`<button class="${e===em?'on':''}">${e}</button>`).join('')}</div>
+ <p><button id="padd">Profil anlegen</button></p></div>
+ <div class="card"><h3>🟦 SVG-Kader</h3><p class="mut">Für eine neue Saison austauschen: eine Zeile pro Spieler – Rolle (Z, D, AA, MB, L), Rückennummer, Name. Erste Zeile: Saison; Trainer.</p><textarea id="kTxt" rows="10" style="width:100%;font:14px/1.4 ui-monospace,Menlo,monospace;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)"></textarea><p><button class="small" id="kSave">Kader speichern</button> <button class="small ghost" id="kReset">Original wiederherstellen</button></p></div>
+ ${P()?`<p><button class="ghost small" id="pdel">Aktuelles Profil (${esc(P().name)}) löschen</button></p>`:''}`;
+ app.querySelectorAll('.prof').forEach(b=>b.onclick=()=>{DB.cur=b.dataset.id;save();hdr();const p=P();go(p.level==null?'level':'home')});
+ document.getElementById('pemo').onclick=e=>{const b=e.target.closest('button');if(!b)return;em=b.textContent;app.querySelectorAll('#pemo button').forEach(x=>x.classList.toggle('on',x===b))};
+ document.getElementById('padd').onclick=()=>{const n=document.getElementById('pname').value.trim();if(!n){toast('Bitte einen Namen eingeben');return}newProfile(n,em);hdr();go('level')};
+ const kt=document.getElementById('kTxt');const kk=DB.kader||DEFAULT_KADER;kt.value=kk.saison+'; '+kk.trainer+'\n'+kk.spieler.map(x=>x.join(' ')).join('\n');
+ document.getElementById('kSave').onclick=()=>{const lines=kt.value.split('\n').map(l=>l.trim()).filter(Boolean);const head=lines.shift()||'';const [sa,tr]=head.split(';').map(x=>(x||'').trim());const sp=[];let bad=[];
+  lines.forEach(l=>{const m=l.match(/^(Z|D|AA|MB|L)\s+(\S+)\s+(.+)$/i);if(m)sp.push([m[1].toUpperCase(),m[2],m[3].trim()]);else bad.push(l)});
+  if(bad.length){alert('Diese Zeilen verstehe ich nicht:\n'+bad.join('\n')+'\n\nFormat: AA 2 Max Muster');return}
+  if(!sp.length){alert('Keine Spieler gefunden.');return}
+  DB.kader={saison:sa||'?',trainer:tr||'?',stand:'selbst eingetragen am '+new Date().toLocaleDateString('de-DE'),spieler:sp};save();toast('Kader gespeichert')};
+ document.getElementById('kReset').onclick=()=>{delete DB.kader;save();renderProfiles();toast('Original-Kader wiederhergestellt')};
+ const d=document.getElementById('pdel');if(d)d.onclick=()=>{if(confirm('Profil „'+P().name+'“ wirklich löschen?')){DB.profiles=DB.profiles.filter(p=>p.id!==DB.cur);DB.cur=DB.profiles[0]?.id||null;save();hdr();renderProfiles()}};
+}
+
+/* ---------- Level-Check ---------- */
+function renderLevel(){
+ const p=P();let i=0,score=[0,0,0,0],tot=[0,0,0,0];LCHK.forEach(q=>tot[q[2]]++);
+ const step=()=>{
+  if(i>=LCHK.length){ // Auswertung
+   let lvl=0;for(let L=0;L<4;L++){if(score[L]>=Math.ceil(tot[L]*0.6))lvl=L;else break}
+   if(score.reduce((a,b)=>a+b,0)<=2)lvl=0;
+   p.level=lvl;save();addXP(20);
+   app.innerHTML=`<div class="card" style="text-align:center"><div style="font-size:60px">${LEVELS[lvl].e}</div><h2>${esc(p.name)}: ${LEVELS[lvl].n}</h2><p>${LEVELS[lvl].d}</p>
+   <p class="mut">Kapitel, die du sicher schon kennst, sind mit „✓ kennst du“ markiert – du kannst sie überspringen.</p>
+   <p><button id="lgo">Los geht's</button> <button class="ghost" id="lre">Nochmal testen</button></p></div>`;
+   document.getElementById('lgo').onclick=()=>go('home');document.getElementById('lre').onclick=renderLevel;return}
+  const q=LCHK[i];const opts=shuffle(q[1].map((t,j)=>({t,ok:j===0})));
+  app.innerHTML=`<h2>Kurzer Level-Check</h2><p class="mut">${i+1} von ${LCHK.length} · Wenn du's nicht weißt: einfach „Weiß ich nicht“. So fangen wir auf deinem Level an.</p>
+  <div class="card"><p style="font-weight:600;font-size:18px">${esc(q[0])}</p>${opts.map((o,j)=>`<button class="opt" data-j="${j}">${esc(o.t)}</button>`).join('')}<button class="ghost small" id="lskip" style="margin-top:6px">🤷 Weiß ich nicht</button></div>`;
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(opts[+b.dataset.j].ok)score[q[2]]++;i++;step()});
+  document.getElementById('lskip').onclick=()=>{i++;step()};
+ };step();
+}
+
+/* ---------- Home ---------- */
+function progressOf(list){const p=P();const n=list.filter(c=>p.read[c.id]).length;return [n,list.length]}
+function renderHome(){
+ const p=P();const lv=p.level==null?null:LEVELS[p.level];
+ const errs=Object.keys(p.err).filter(k=>p.err[k]>0).length;
+ const [rn,rt]=progressOf(RULES),[tn,tt]=progressOf(TACT);
+ const best=p.exams.length?Math.max(...p.exams.map(e=>e.s)):null;
+ const trk=p.track||'regeln';const hap=(trk==='regeln'?RULES:TACT).find(c=>!p.read[c.id]&&!(p.level!=null&&c.lvl<p.level))||(trk==='regeln'?RULES:TACT).find(c=>!p.read[c.id]);
+ app.innerHTML=`<h1>Hallo ${esc(p.name)} ${p.emoji}</h1>
+ ${lv?`<p class="mut">${lv.e} Level: <b>${lv.n}</b> · <a href="#" id="relv">Level neu testen</a></p>`:`<div class="card"><b>Noch kein Level-Check.</b> <button class="small" id="dolv">Jetzt in 1 Minute</button></div>`}
+ ${hap?`<div class="card" style="border:2px solid var(--acc)"><div class="mut" style="font-size:13px;font-weight:700">🍪 DEIN NÄCHSTES HÄPPCHEN · ca. ${minutes(hap)} Min.</div><h3 style="margin:.2em 0">${hap.ic} ${hap.t}</h3><p class="mut" style="margin:.2em 0 .8em">Lesen, dann die Fragen dazu.</p><button id="hapGo">Los</button> <span class="seg" style="display:inline-flex;margin:0 0 0 6px"><button class="small ${trk==='regeln'?'on':''}" data-trk="regeln">Schiri</button><button class="small ${trk==='taktik'?'on':''}" data-trk="taktik">Tribüne</button></span></div>`:`<div class="card">🎉 Du hast alle Kapitel in diesem Bereich gelesen! Jetzt: Prüfung üben.</div>`}
+ <div class="grid">
+ <button class="tile" data-go="regeln"><div style="font-size:28px">🧑‍⚖️</div><div class="t">Regeln & Schiri</div><div class="s">Spielen, pfeifen, D-Prüfung – einfach erklärt</div><div class="bar"><i style="width:${rn/rt*100}%"></i></div><div class="s">${rn}/${rt} gelesen</div></button>
+ <button class="tile" data-go="taktik"><div style="font-size:28px">🏟️</div><div class="t">Tribüne & Taktik</div><div class="s">Positionen, Wechsel, Pipe, Float – zum Mitreden</div><div class="bar"><i style="width:${tn/tt*100}%"></i></div><div class="s">${tn}/${tt} gelesen</div></button>
+ <button class="tile" data-go="rot"><div style="font-size:28px">🔄</div><div class="t">Rotation & Positionsfehler</div><div class="s">Alle 6 Rotationen ansehen, selbst Schiri spielen</div></button>
+ <button class="tile" data-go="quiz"><div style="font-size:28px">❓</div><div class="t">Quiz & Prüfung</div><div class="s">${errs?`${errs} Fehlerfragen zum Wiederholen`:'Üben nach Thema oder Prüfung mit 50 Fragen'}${best!=null?` · Beste Prüfung: ${best}/50`:''}</div></button>
+ </div>
+ ${(()=>{const g=gapStats().filter(x=>x.n>=3&&x.rate<.6).sort((a,b)=>a.rate-b.rate);return g.length?`<div class="card"><b>📊 Größte Lücke:</b> ${g[0].c.ic} ${g[0].c.t} (${Math.round(g[0].rate*100)} % richtig) <button class="small ghost" id="homeGap">📖 Nachlesen</button></div>`:''})()}
+ <div class="card"><h3>So funktioniert's</h3><ol><li>Lies ein Kapitel – das gibt XP.</li><li>Mach das Quiz. Bei falscher Antwort kommst du mit <b>📖 Nachlesen</b> direkt zur Erklärung.</li><li>Falsche Fragen landen im Fehler-Training, bis du sie 2× richtig hattest.</li><li>Unter Quiz → <b>Deine Lücken</b> siehst du, welche Themen noch wackeln. <b>Lernkarten</b> helfen beim schnellen Wiederholen.</li><li>Wenn du über 40/50 in der Prüfung schaffst, bist du bereit 🏁.</li></ol></div>`;
+ app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+ const hgp=document.getElementById('homeGap');if(hgp){const g=gapStats().filter(x=>x.n>=3&&x.rate<.6).sort((a,b)=>a.rate-b.rate);hgp.onclick=()=>lookup(g[0].c.id)}
+ const hg=document.getElementById('hapGo');if(hg)hg.onclick=()=>go(trk,hap.id);
+ app.querySelectorAll('[data-trk]').forEach(b=>b.onclick=()=>{p.track=b.dataset.trk;save();renderHome()});
+ const r=document.getElementById('relv');if(r)r.onclick=e=>{e.preventDefault();go('level')};
+ const d=document.getElementById('dolv');if(d)d.onclick=()=>go('level');
+}
+
+/* ---------- Kapitel ---------- */
+function minutes(c){const txt=c.html().replace(/<[^>]+>/g,' ');const w=txt.split(/\s+/).length;const q=ALLQ.filter(x=>x.c===c.id).length;return Math.max(5,Math.round(w/110+q*0.5))}
+function renderChapters(kind,openId){
+ const p=P();const list=kind==='regeln'?RULES:TACT;
+ app.innerHTML=`<h1>${kind==='regeln'?'🧑‍⚖️ Regeln & Schiri':'🏟️ Tribüne & Taktik'}</h1>
+ <p class="mut">${kind==='regeln'?'Alles, was du zum Spielen und für den Schiri-Schein brauchst: offizielle Volleyballregeln 2025–2028, Schiri-Praxis und die D-Prüfung im NWVV.':'Damit du auf der Tribüne mitreden kannst – mit Beispielen aus dem SVG-Kader. Kapitel mit „Profi“ gehen richtig in die Tiefe.'} Jedes Kapitel ist ein Häppchen von 10–15 Minuten.</p>
+ ${list.map(c=>{const known=p.level!=null&&c.lvl<p.level;return `<details class="sec" id="c_${c.id}"><summary><span class="ic">${c.ic}</span><span>${c.t}${c.pro?' <span class="pill" style="background:var(--acc2);color:#222;font-size:12px;font-family:Lexend">Profi</span>':''}<br><span class="mut" style="font-family:Lexend,system-ui,sans-serif;font-size:13px;font-weight:500">⏱️ ca. ${minutes(c)} Min. mit Fragen</span></span><span class="done">${p.read[c.id]?'✓ gelesen':known?'✓ kennst du':''}</span></summary><div class="body" data-id="${c.id}"></div></details>`}).join('')}`;
+ app.querySelectorAll('details.sec').forEach(d=>d.addEventListener('toggle',()=>{if(!d.open)return;const b=d.querySelector('.body');const c=CHAP[b.dataset.id];
+  if(!b.innerHTML){b.innerHTML=c.html()+`<p style="margin-top:14px"><button class="small" data-read="${c.id}">✓ Verstanden</button> <button class="small ghost" data-qz="${c.id}">❓ Fragen dazu</button></p>`;
+   b.querySelector('[data-read]').onclick=()=>{if(!p.read[c.id]){p.read[c.id]=1;addXP(10);toast('+10 XP')}save();d.querySelector('.done').textContent='✓ gelesen';d.open=false};
+   b.querySelector('[data-qz]').onclick=()=>startQuiz({chap:c.id})}}));
+ if(openId){const d=document.getElementById('c_'+openId);if(d){d.open=true;d.classList.add('flash');setTimeout(()=>d.scrollIntoView({behavior:'smooth',block:'start'}),60);setTimeout(()=>d.classList.remove('flash'),2500)}}
+}
+
+/* ---------- Rotation ---------- */
+const POSXY={4:[60,70],3:[150,70],2:[240,70],5:[60,195],6:[150,195],1:[240,195]};
+const START={1:'Z',2:'AA',3:'MB',4:'D',5:'AA',6:'MB'}; // Grundaufstellung, Zuspieler auf 1
+function NAMES(){const k=K();return{Z:last(k.Z[0][1]),D:last(k.D[0][1]),AA1:last(k.AA[0][1]),AA2:last(k.AA[1][1]),MB1:last(k.MB[0][1]),MB2:last(k.MB[1][1]),L:last(k.L[0][1])}}
+let RS={r:0,phase:'start',mode:'annahme',lib:true,names:false};
+function lineup(r){ // gibt Liste {key,role,pos}
+ const keys={1:'Z',2:'AA1',3:'MB1',4:'D',5:'AA2',6:'MB2'};
+ return Object.entries(keys).map(([sp,k])=>{const pos=((+sp-1-r)%6+6)%6+1;return{key:k,role:START[sp],pos}});
+}
+function rotState(){
+ let L=lineup(RS.r);
+ if(RS.lib){L=L.map(p=>{if(p.role==='MB'&&[5,6,1].includes(p.pos)&&!(RS.mode==='aufschlag'&&p.pos===1))return{...p,key:'L',role:'L',was:p.key};return p})}
+ return L.map(p=>{let [x,y]=POSXY[p.pos];
+  if(RS.mode==='aufschlag'&&p.pos===1&&RS.phase==='start'){x=240;y=300}
+  if(RS.phase==='spiel'){const front=[2,3,4].includes(p.pos);
+   if(front){if(p.role==='AA')[x,y]=[45,55];else if(p.role==='MB')[x,y]=[150,45];else if(p.role==='Z')[x,y]=[205,50];else if(p.role==='D')[x,y]=[260,60]}
+   else{if(p.role==='Z')[x,y]=RS.mode==='aufschlag'?[245,205]:[205,50];else if(p.role==='D')[x,y]=[250,200];else if(p.role==='AA')[x,y]=[150,220];else [x,y]=[60,205]}}
+  return{...p,x,y}});
+}
+function rotSVG(){
+ const S=rotState();const zback=S.find(p=>p.role==='Z');const zIsBack=[5,6,1].includes(lineup(RS.r).find(p=>p.key==='Z').pos);
+ const NM=NAMES();const lab=p=>RS.names?NM[p.key]:(p.role==='L'?'L':p.role);
+ return `<svg viewBox="0 0 300 330" id="rotsvg" aria-label="Rotation"><rect width="300" height="330" rx="14" fill="var(--soft)"/><rect x="15" y="20" width="270" height="270" fill="#f4c27a"/>
+ <line x1="15" y1="20" x2="285" y2="20" stroke="#222" stroke-width="6"/><text x="150" y="14" text-anchor="middle" font-size="11" fill="var(--ink)">NETZ</text>
+ <line x1="15" y1="110" x2="285" y2="110" stroke="#fff" stroke-width="3"/><text x="280" y="105" text-anchor="end" font-size="10" fill="#555">3-m-Linie</text>
+ ${RS.phase==='start'?[1,2,3,4,5,6].map(n=>`<text x="${POSXY[n][0]+27}" y="${POSXY[n][1]-22}" font-size="13" font-weight="800" fill="#7a5a2a" opacity=".8">${n}</text>`).join(''):''}
+ ${RS.phase==='start'&&RS.mode==='annahme'&&zIsBack?`<path d="M${POSXY[lineup(RS.r).find(p=>p.key==='Z').pos].join(' ')} L205 50" stroke="var(--z)" stroke-width="3" stroke-dasharray="5 5" fill="none"/><text x="205" y="128" font-size="11" fill="#5a4000">Läufer →</text>`:''}
+ ${S.map(p=>`<g class="tok" style="transform:translate(${p.x}px,${p.y}px)"><circle r="21" fill="${ROLE[p.role].c}" stroke="#fff" stroke-width="2"/><text y="${RS.names?4:5}" text-anchor="middle" font-size="${RS.names?9.5:13}" font-weight="800" fill="#fff">${lab(p)}</text></g>`).join('')}
+ ${RS.mode==='aufschlag'&&RS.phase==='start'?`<text x="150" y="318" text-anchor="middle" font-size="11" fill="var(--ink)">Aufschlagzone</text>`:''}
+ </svg>`;
+}
+function rotInfo(){
+ const L=lineup(RS.r);const z=L.find(p=>p.key==='Z').pos;const front=[2,3,4].includes(z);
+ const ser=L.find(p=>p.pos===1);
+ let t=`<b>Rotation ${RS.r+1}:</b> Zuspieler auf Position ${z}. `;
+ t+=front?'Zuspieler ist <b>vorne</b> → nur <b>2 Angreifer</b> am Netz (Außen + Mitte). Typischer Moment für einen <b>Doppelwechsel</b>.':'Zuspieler ist <b>hinten</b> → er ist <b>Läufer</b>, vorne stehen <b>3 Angreifer</b> (Außen, Mitte, Diagonal).';
+ if(RS.mode==='aufschlag')t+=` Aufschläger: <b>${ROLE[ser.role].n}</b>${ser.role==='MB'?' – die Mitte schlägt selbst auf, erst danach kommt der Libero für sie.':''}`;
+ if(RS.phase==='start'&&RS.mode==='annahme')t+=' Das ist die <b>regelgerechte Aufstellung</b>, die im Moment des Aufschlags gilt (Positionsregel).';
+ if(RS.phase==='spiel')t+=' Jetzt laufen alle auf ihre <b>Spielposition</b> – erlaubt, sobald der Aufschlag geschlagen ist.'+(RS.mode==='annahme'?(front?'':' Der Zuspieler läuft vor ans Netz und spielt zu.'):' Wir verteidigen: Der Zuspieler bleibt in der Abwehr hinten rechts, wenn er Hinterspieler ist.');
+ return t;
+}
+function renderRot(){
+ app.innerHTML=`<h1>🔄 Rotation</h1>
+ <div class="card"><div class="seg" id="rsR">${[0,1,2,3,4,5].map(i=>`<button data-r="${i}" class="${RS.r===i?'on':''}">R${i+1}</button>`).join('')}</div>
+ <div class="seg" id="rsM"><button data-m="annahme" class="${RS.mode==='annahme'?'on':''}">Wir nehmen an</button><button data-m="aufschlag" class="${RS.mode==='aufschlag'?'on':''}">Wir schlagen auf</button></div>
+ <div class="seg" id="rsP"><button data-p="start" class="${RS.phase==='start'?'on':''}">Beim Aufschlag</button><button data-p="spiel" class="${RS.phase==='spiel'?'on':''}">Nach dem Aufschlag ▶</button></div>
+ <div class="seg"><button id="rsL" class="${RS.lib?'on':''}">Libero ${RS.lib?'an':'aus'}</button><button id="rsN" class="${RS.names?'on':''}">SVG-Namen ${RS.names?'an':'aus'}</button><button id="rsNext">Rotieren ↻</button></div>
+ <div class="legend">${Object.entries(ROLE).map(([k,v])=>`<span><i style="background:${v.c}"></i>${v.n}</span>`).join('')}</div>
+ <div class="court-wrap" id="rsC">${rotSVG()}</div><p id="rsI">${rotInfo()}</p>
+ ${RS.names?`<p class="mut" style="font-size:13px">Namen nur als Beispielbesetzung – die echte Startsechs wählt ${K().trainer} jedes Spiel neu.</p>`:''}</div>
+ <h2>🕵️ Positionsfehler-Trainer</h2>
+ <div class="card"><p>Du bist <b>2. Schiedsrichter</b> und kontrollierst die <b>annehmende</b> Mannschaft im Moment des Aufschlags. Steht alles richtig?</p>
+ <div class="court-wrap" id="pfC"></div><div id="pfQ"></div></div>
+ <div class="card"><h3>Selbst aufstellen</h3><p class="mut">Zieh die Spieler herum. Rote Linien zeigen, wer gegen die Regel steht.</p><div class="court-wrap" id="dragC"></div><p id="dragI"></p><button class="small ghost" id="dragR">Zurücksetzen</button></div>`;
+ const upd=()=>{document.getElementById('rsC').innerHTML=rotSVG();document.getElementById('rsI').innerHTML=rotInfo()};
+ // Tokens animieren: SVG neu, aber Positionen per CSS-Transition – dafür Elemente wiederverwenden
+ const updAnim=()=>{const old=document.querySelectorAll('#rotsvg .tok');const tmp=document.createElement('div');tmp.innerHTML=rotSVG();const nw=tmp.querySelectorAll('.tok');
+  if(old.length===nw.length){const svg=document.getElementById('rotsvg');svg.querySelectorAll(':scope > :not(.tok)').forEach(e=>e.remove());const nsvg=tmp.querySelector('svg');
+   [...nsvg.children].filter(e=>!e.classList.contains('tok')).reverse().forEach(e=>svg.insertBefore(e,svg.firstChild));
+   old.forEach((g,i)=>{g.innerHTML=nw[i].innerHTML;requestAnimationFrame(()=>g.style.transform=nw[i].style.transform)})}else upd();
+  document.getElementById('rsI').innerHTML=rotInfo()};
+ document.getElementById('rsR').onclick=e=>{const b=e.target.closest('button');if(!b)return;RS.r=+b.dataset.r;RS.phase='start';renderRot()};
+ document.getElementById('rsM').onclick=e=>{const b=e.target.closest('button');if(!b)return;RS.mode=b.dataset.m;RS.phase='start';renderRot()};
+ document.getElementById('rsP').onclick=e=>{const b=e.target.closest('button');if(!b)return;RS.phase=b.dataset.p;app.querySelectorAll('#rsP button').forEach(x=>x.classList.toggle('on',x===b));updAnim()};
+ document.getElementById('rsL').onclick=()=>{RS.lib=!RS.lib;renderRot()};
+ document.getElementById('rsN').onclick=()=>{RS.names=!RS.names;renderRot()};
+ document.getElementById('rsNext').onclick=()=>{RS.r=(RS.r+1)%6;RS.phase='start';renderRot()};
+ pfRound();dragInit();
+}
+// Positionsprüfung: pts = {1:[x,y],...} y = Abstand vom Netz
+function checkPos(pts){const bad=[];
+ [[4,5],[3,6],[2,1]].forEach(([f,b])=>{if(!(pts[b][1]>pts[f][1]))bad.push([f,b,'vorne/hinten'])});
+ [[4,3],[3,2],[5,6],[6,1]].forEach(([l,r])=>{if(!(pts[l][0]<pts[r][0]))bad.push([l,r,'links/rechts'])});return bad}
+function courtPts(pts,bad,size){
+ return `<svg viewBox="0 0 300 300" style="touch-action:none"><rect width="300" height="300" rx="14" fill="var(--soft)"/><rect x="15" y="20" width="270" height="265" fill="#f4c27a"/><line x1="15" y1="20" x2="285" y2="20" stroke="#222" stroke-width="6"/><line x1="15" y1="110" x2="285" y2="110" stroke="#fff" stroke-width="3"/>
+ ${bad.map(([a,b])=>`<line x1="${pts[a][0]}" y1="${pts[a][1]}" x2="${pts[b][0]}" y2="${pts[b][1]}" stroke="var(--bad)" stroke-width="4"/>`).join('')}
+ ${Object.entries(pts).map(([n,[x,y]])=>`<g data-n="${n}" style="cursor:grab"><circle cx="${x}" cy="${y}" r="19" fill="${[2,3,4].includes(+n)?'var(--aa)':'var(--mb)'}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="16" font-weight="800" fill="#fff" pointer-events="none">${n}</text></g>`).join('')}</svg>`}
+function randPts(){ // zufällige Annahme-Formation, manchmal mit Fehler
+ const base={4:[60,60],3:[150,50],2:[240,60],5:[55,200],6:[150,215],1:[245,200]};
+ // typische Annahmeformationen: verschieben
+ const pts={};for(const k in base)pts[k]=[base[k][0]+(Math.random()*50-25),base[k][1]+(Math.random()*60-30)];
+ if(Math.random()<.35){pts[3]=[150+(Math.random()*30-15),45];pts[6][1]=Math.max(pts[6][1],120)} // Mitte am Netz versteckt
+ if(Math.random()<.55){ // Fehler einbauen
+  const t=Math.floor(Math.random()*3);
+  if(t===0){const [f,b]=[[4,5],[3,6],[2,1]][Math.floor(Math.random()*3)];pts[b][1]=pts[f][1]-8}
+  else if(t===1){const [l,r]=[[4,3],[3,2],[5,6],[6,1]][Math.floor(Math.random()*4)];const m=(pts[l][0]+pts[r][0])/2;pts[l][0]=m+12;pts[r][0]=m-12}
+  else{pts[6][1]=pts[3][1]-5}}
+ for(const k in pts){pts[k][0]=Math.min(270,Math.max(30,pts[k][0]));pts[k][1]=Math.min(262,Math.max(45,pts[k][1]))}
+ return pts}
+function pfRound(){
+ const pts=randPts();const bad=checkPos(pts);
+ document.getElementById('pfC').innerHTML=courtPts(pts,[]);
+ document.getElementById('pfQ').innerHTML=`<div class="seg"><button id="pfOk">✓ Alles richtig</button><button id="pfBad">🔴 Positionsfehler!</button></div>`;
+ const ans=isOk=>{const right=(bad.length===0)===isOk;document.getElementById('pfC').innerHTML=courtPts(pts,bad);
+  if(right)addXP(3);
+  document.getElementById('pfQ').innerHTML=`<div class="fb"><b>${right?'✅ Richtig!':'❌ Leider nicht.'}</b> ${bad.length?'Fehler: '+bad.map(([a,b,w])=>`${a} und ${b} (${w})`).join(', ')+'. Pfiff + Zeigefinger kreisen, Punkt für den Gegner.':'Alle stehen regelgerecht – auch wenn es komisch aussieht! Nur die direkten Nachbarn zählen.'}</div><p><button class="small" id="pfN">Nächste Aufstellung</button> <button class="small ghost" id="pfL">📖 Regel nachlesen</button></p>`;
+  document.getElementById('pfN').onclick=pfRound;document.getElementById('pfL').onclick=()=>go('regeln','aufstellung')};
+ document.getElementById('pfOk').onclick=()=>ans(true);document.getElementById('pfBad').onclick=()=>ans(false);
+}
+let DP=null;
+function dragInit(){DP={4:[60,60],3:[150,60],2:[240,60],5:[60,200],6:[150,200],1:[240,200]};dragDraw();document.getElementById('dragR').onclick=dragInit}
+function dragDraw(){const c=document.getElementById('dragC');const bad=checkPos(DP);c.innerHTML=courtPts(DP,bad);document.getElementById('dragI').innerHTML=bad.length?'🔴 '+bad.map(([a,b,w])=>`${a}–${b} (${w})`).join(', '):'✅ Regelgerecht aufgestellt.';
+ const svg=c.querySelector('svg');let cur=null;
+ const pt=e=>{const r=svg.getBoundingClientRect();return[(e.clientX-r.left)/r.width*300,(e.clientY-r.top)/r.height*300]};
+ svg.addEventListener('pointerdown',e=>{const g=e.target.closest('g[data-n]');if(!g)return;cur=g.dataset.n;svg.setPointerCapture(e.pointerId)});
+ svg.addEventListener('pointermove',e=>{if(!cur)return;const [x,y]=pt(e);DP[cur]=[Math.min(270,Math.max(30,x)),Math.min(270,Math.max(35,y))];const g=svg.querySelector(`g[data-n="${cur}"]`);g.querySelector('circle').setAttribute('cx',DP[cur][0]);g.querySelector('circle').setAttribute('cy',DP[cur][1]);g.querySelector('text').setAttribute('x',DP[cur][0]);g.querySelector('text').setAttribute('y',DP[cur][1]+6)});
+ svg.addEventListener('pointerup',()=>{if(cur){cur=null;dragDraw()}});}
+
+/* ---------- Quiz ---------- */
+function renderQuizMenu(){
+ const p=P();const errs=ALLQ.filter(q=>p.err[q.id]>0);
+ const topics=[...RULES,...TACT].map(c=>{const n=ALLQ.filter(q=>q.c===c.id).length;const r=ALLQ.filter(q=>q.c===c.id&&p.right[q.id]).length;return n?`<button class="tile" data-c="${c.id}"><div class="t">${c.ic} ${c.t}</div><div class="bar"><i style="width:${r/n*100}%"></i></div><div class="s">${r}/${n} schon richtig</div></button>`:''}).join('');
+ app.innerHTML=`<h1>❓ Quiz</h1>
+ <div class="grid">
+ <button class="tile" id="qMix"><div style="font-size:28px">🎲</div><div class="t">10 gemischte Fragen</div><div class="s">Passend zu deinem Level</div></button>
+ <button class="tile" id="qErr" ${errs.length?'':'disabled'}><div style="font-size:28px">🔁</div><div class="t">Fehler-Training</div><div class="s">${errs.length} Fragen, die du noch übst</div></button>
+ <button class="tile" id="qExam"><div style="font-size:28px">📝</div><div class="t">Prüfung</div><div class="s">50 Regelfragen · 40 Minuten · ab 40 richtig bestanden</div></button>
+ <button class="tile" id="qTak"><div style="font-size:28px">🧩</div><div class="t">Taktik-Quiz</div><div class="s">10 Fragen zum Mitreden</div></button>
+ <button class="tile" id="qCards"><div style="font-size:28px">🃏</div><div class="t">Lernkarten</div><div class="s">Handzeichen, Begriffe, Zahlen – schnell wiederholen</div></button>
+ </div>
+ ${gapsHTML()}<h2>Nach Thema</h2><div class="grid">${topics}</div>
+ ${p.exams.length?`<div class="card"><h3>Deine Prüfungen</h3><table>${p.exams.slice(-8).reverse().map(e=>`<tr><td>${e.d}</td><td><b>${e.s}/50</b></td><td>${e.s>=40?'✅ bestanden':'❌'}</td><td class="mut">${e.t}</td></tr>`).join('')}</table></div>`:''}`;
+ document.getElementById('qMix').onclick=()=>startQuiz({kind:'regel',mix:true});
+ document.getElementById('qErr').onclick=()=>startQuiz({err:true});
+ document.getElementById('qExam').onclick=()=>startQuiz({exam:true});
+ document.getElementById('qTak').onclick=()=>startQuiz({kind:'taktik',mix:true});
+ document.getElementById('qCards').onclick=renderDecks;
+ bindGaps();
+ app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>startQuiz({chap:b.dataset.c}));
+}
+let QZ=null;
+function startQuiz(o){
+ const p=P();let pool;
+ if(o.err)pool=shuffle(ALLQ.filter(q=>p.err[q.id]>0)).slice(0,15);
+ else if(o.exam)pool=shuffle(ALLQ.filter(q=>q.k==='regel')).slice(0,50);
+ else if(o.chap)pool=shuffle(ALLQ.filter(q=>q.c===o.chap));
+ else{const lv=p.level??1;let c=ALLQ.filter(q=>q.k===o.kind);
+  // gewichtet: eigenes Level und darüber bevorzugt, noch nicht richtige zuerst
+  c=shuffle(c).sort((a,b)=>((p.right[a.id]?1:0)-(p.right[b.id]?1:0))||(Math.abs(a.l-lv-0.5)-Math.abs(b.l-lv-0.5)));pool=shuffle(c.slice(0,16)).slice(0,10)}
+ if(!pool.length){toast('Keine Fragen');return}
+ QZ={o,list:pool.map(q=>({...q,opts:shuffle(q.a.map((t,i)=>({t,ok:i===0})))})),i:0,score:0,wrong:[],t0:Date.now(),ans:[]};
+ if(o.exam){QZ.deadline=Date.now()+40*60*1000;clearInterval(QZ.tick);QZ.tick=setInterval(()=>{const el=document.getElementById('qTimer');if(!el){return}const s=Math.max(0,Math.round((QZ.deadline-Date.now())/1000));el.textContent='⏱️ '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s<=0){finishQuiz()}},1000)}
+ VIEW='quizrun';showQ();
+}
+function showQ(){
+ const q=QZ.list[QZ.i];const ex=QZ.o.exam;
+ app.innerHTML=`<div class="qhead"><span>Frage ${QZ.i+1} / ${QZ.list.length}</span>${ex?'<span id="qTimer">⏱️ 40:00</span>':`<span>✅ ${QZ.score}</span>`}<button class="small ghost" id="qQuit">Beenden</button></div>
+ <div class="bar"><i style="width:${QZ.i/QZ.list.length*100}%;background:var(--acc)"></i></div>
+ <div class="card"><p class="mut" style="font-size:13px;margin:0">${CHAP[q.c].ic} ${CHAP[q.c].t}</p><p style="font-weight:600;font-size:18px">${esc(q.q)}</p>
+ ${q.opts.map((o,j)=>`<button class="opt" data-j="${j}">${esc(o.t)}</button>`).join('')}<div id="qFb"></div></div>`;
+ document.getElementById('qQuit').onclick=()=>{if(ex&&!confirm('Prüfung abbrechen?'))return;clearInterval(QZ.tick);go('quiz')};
+ app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.j));
+}
+function answer(j){
+ const p=P();const q=QZ.list[QZ.i];const ok=q.opts[j].ok;p.tries=p.tries||{};const tr=p.tries[q.id]=p.tries[q.id]||[0,0];tr[ok?0:1]++;
+ app.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;if(q.opts[k].ok)b.classList.add('ok');else if(k===j)b.classList.add('bad')});
+ if(ok){QZ.score++;p.right[q.id]=(p.right[q.id]||0)+1;if(p.err[q.id]>0){p.err[q.id]--;}p.streak++;p.best=Math.max(p.best,p.streak);addXP(QZ.o.exam?2:5)}
+ else{QZ.wrong.push(q);p.err[q.id]=2;p.streak=0;save()}
+ QZ.ans.push(ok);
+ const last=QZ.i===QZ.list.length-1;
+ if(QZ.o.exam){ // in der Prüfung kein Feedback, direkt weiter
+  setTimeout(()=>{if(last)finishQuiz();else{QZ.i++;showQ()}},350);return}
+ document.getElementById('qFb').innerHTML=`<div class="fb"><b>${ok?'✅ Richtig!'+(p.streak>=3?' 🔥 '+p.streak+' in Folge':''):'❌ Nicht ganz.'}</b> ${esc(q.x)}</div>
+ <p><button id="qNext">${last?'Ergebnis':'Weiter'}</button> ${ok?'':`<button class="ghost" id="qLook">📖 Nachlesen</button>`}</p>`;
+ document.getElementById('qNext').onclick=()=>{if(last)finishQuiz();else{QZ.i++;showQ()}};
+ const l=document.getElementById('qLook');if(l)l.onclick=()=>lookup(q.c);
+}
+function lookup(c){const ch=CHAP[c];go(ch.k,c)}
+function finishQuiz(){
+ clearInterval(QZ.tick);const p=P();const n=QZ.list.length,s=QZ.score;const ex=QZ.o.exam;
+ if(ex){const t=Math.round((Date.now()-QZ.t0)/60000);const answered=QZ.ans.length;p.exams.push({d:new Date().toLocaleDateString('de-DE'),s,t:t+' Min.'+(answered<n?` (${answered} beantwortet)`:'')});if(s>=40)addXP(50);save()}
+ const pass=ex?s>=40:s/n>=.8;
+ const byChap={};QZ.wrong.forEach(q=>{byChap[q.c]=(byChap[q.c]||0)+1});
+ app.innerHTML=`<div class="card" style="text-align:center"><div style="font-size:56px">${pass?'🏆':'💪'}</div><div class="big">${s} / ${n}</div>
+ <p>${ex?(s>=40?'<b>Bestanden!</b> Du wärst bereit für die D-Prüfung.':'Noch nicht bestanden – 40 richtige brauchst du. Schau dir unten deine Fehlerthemen an.'):(pass?'Stark!':'Weiter üben – die falschen Fragen kommen ins Fehler-Training.')}</p></div>
+ ${QZ.wrong.length?`<div class="card"><h3>Nachlesen</h3><p class="mut">Hier hattest du Fehler:</p>${Object.entries(byChap).sort((a,b)=>b[1]-a[1]).map(([c,k])=>`<button class="prof" data-c="${c}"><span class="avatar">${CHAP[c].ic}</span><span><b>${CHAP[c].t}</b><br><span class="mut">${k} Fehler · 📖 Kapitel öffnen</span></span></button>`).join('')}
+ ${ex?`<details style="margin-top:10px"><summary><b>Alle falschen Fragen mit Lösung</b></summary>${QZ.wrong.map(q=>`<p><b>${esc(q.q)}</b><br>✅ ${esc(q.a[0])}<br><span class="mut">${esc(q.x)}</span></p>`).join('')}</details>`:''}</div>`:''}
+ <p><button id="qAgain">Nochmal</button> <button class="ghost" id="qMenu">Zum Quiz-Menü</button></p>`;
+ app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>lookup(b.dataset.c));
+ document.getElementById('qAgain').onclick=()=>startQuiz(QZ.o);document.getElementById('qMenu').onclick=()=>go('quiz');
+}
+
+
+/* ---------- Lückenübersicht ---------- */
+function gapStats(){const p=P();const t=p.tries||{};return [...RULES,...TACT].map(c=>{let r=0,w=0;ALLQ.filter(q=>q.c===c.id).forEach(q=>{const x=t[q.id];if(x){r+=x[0];w+=x[1]}});return{c,r,w,n:r+w,rate:r+w?r/(r+w):null}}).filter(x=>x.n>0)}
+function gapsHTML(){const g=gapStats();if(!g.length)return `<div class="card"><h3>📊 Deine Lücken</h3><p class="mut">Sobald du ein paar Fragen beantwortet hast, siehst du hier, welche Themen schon sitzen und wo du nachlernen solltest.</p></div>`;
+ g.sort((a,b)=>a.rate-b.rate);
+ const col=r=>r>=.8?'var(--ok)':r>=.6?'var(--acc2)':'var(--bad)';
+ return `<div class="card"><h3>📊 Deine Lücken</h3><p class="mut">Rot = nachlernen, gelb = fast, grün = sitzt.</p>${g.map(x=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b>${x.c.ic} ${x.c.t}</b><span class="mut" style="font-size:14px">${Math.round(x.rate*100)} % richtig (${x.n} Antworten)</span></div><div class="bar"><i style="width:${Math.max(4,x.rate*100)}%;background:${col(x.rate)}"></i></div>${x.rate<.8?`<div style="margin-top:6px"><button class="small ghost" data-gl="${x.c.id}">📖 Nachlesen</button> <button class="small ghost" data-gq="${x.c.id}">❓ Üben</button></div>`:''}</div>`).join('')}</div>`}
+function bindGaps(){app.querySelectorAll('[data-gl]').forEach(b=>b.onclick=()=>lookup(b.dataset.gl));app.querySelectorAll('[data-gq]').forEach(b=>b.onclick=()=>startQuiz({chap:b.dataset.gq}))}
+
+/* ---------- Lernkarten ---------- */
+const HZ=[['1','Aufschlag frei','Handbewegung in Aufschlagrichtung'],['2','Aufschlagende Mannschaft','Arm zur Seite des Teams ausstrecken'],['3','Seitenwechsel','Unterarme vor und hinter dem Körper drehen'],['4','Auszeit','„T“ mit den Händen, dann aufs Team zeigen'],['5','Wechsel','Unterarme umeinander kreisen'],['6a','Verwarnung (Fehlverhalten)','Gelbe Karte zeigen'],['6b','Bestrafung','Rote Karte zeigen'],['7','Hinausstellung','Rote und gelbe Karte zusammen in einer Hand'],['8','Disqualifikation','Rote und gelbe Karte getrennt, eine pro Hand'],['9','Satz-/Spielende','Unterarme vor der Brust kreuzen'],['10','Ball beim Aufschlag nicht hochgeworfen','Arm gestreckt heben, Handfläche oben'],['11','Aufschlag zu langsam','8 Finger zeigen'],['12','Blockfehler / Sichtblock','Beide Arme senkrecht hoch, Handflächen nach vorn'],['13','Positions- oder Rotationsfehler','Zeigefinger macht einen Kreis'],['14','Ball „in“','Arm und Finger auf den Boden zeigen'],['15','Ball „aus“','Unterarme senkrecht hoch, Handflächen zum Körper'],['16','Fangen/Werfen','Unterarm langsam heben, Handfläche oben'],['17','Doppelberührung','Zwei Finger gespreizt'],['18','Vier Berührungen','Vier Finger gespreizt'],['19','Netzberührung','Auf die Seite des Netzes zeigen'],['20','Übergreifen','Hand übers Netz, Handfläche nach unten'],['21','Angriffsfehler','Unterarm nach unten bewegen, Hand offen'],['22','Mittellinie / Ball unterm Netz / Fußfehler','Auf die Linie zeigen'],['23','Doppelfehler','Beide Daumen hoch'],['24','Ball berührt','Handfläche über die Fingerspitzen der anderen Hand streichen'],['25','Verzögerung','Gelbe (Verwarnung) oder rote Karte (Bestrafung) ans Handgelenk']];
+const DECKS={
+ hz:{n:'Handzeichen',ic:'✋',cards:()=>HZ.map(h=>({f:'Welches Zeichen?\n'+h[1],b:h[2]+'\n(Zeichen '+h[0]+')',c:'sr'}))},
+ begriffe:{n:'Begriffe',ic:'💬',cards:()=>[['Libero','Annahme- und Abwehrspezialist, nur hinten. Kein Aufschlag, kein Block, kein Angriff über der Netzkante.','libero'],['Diagonal','Angreifer, der in der Rotation gegenüber vom Zuspieler steht (1↔4, 2↔5, 3↔6). Spielt meist keine Annahme.','pos'],['Läufer','Zuspieler, der von hinten nach vorne zum Zuspielen läuft.','system'],['Pipe','Hinterfeldangriff über die Mitte, Absprung hinter der 3-m-Linie.','pipe'],['Float','Flatteraufschlag ohne Drall – flattert und bricht spät weg.','druck'],['Sideout','Punkt der annehmenden Mannschaft, sie bekommt den Aufschlag.','statistik'],['Break','Punkt bei eigenem Aufschlag.','statistik'],['Ass','Direkter Punkt mit dem Aufschlag.','statistik'],['Block-out','Angriff an die Blockhände, Ball fliegt ins Aus – Punkt für den Angreifer.','angriffe'],['Leger','Ball wird nur angetippt, über oder hinter den Block.','angriffe'],['Schnellangriff','Mitte springt ab, bevor der Ball beim Zuspieler ist (1. Tempo).','angriffe'],['Freeball','Gegner kann nur noch leicht rüberspielen.','statistik'],['Overpass','Annahme fliegt direkt übers Netz.','statistik'],['Doppelwechsel','Zuspieler und Diagonal werden gleichzeitig getauscht – vorne stehen dann 3 Angreifer.','wechseltak'],['Sichtblock','Aufschlagende Mannschaft verdeckt dem Gegner Aufschläger und Flugbahn.','aufschlag'],['Positionsfehler','Annahme steht beim Aufschlag nicht in der richtigen Ordnung.','aufstellung'],['Rotationsfehler','Der falsche Spieler schlägt auf.','aufstellung'],['Ausnahmewechsel','Verletzter Spieler kann nicht normal ersetzt werden – jeder Ersatz (außer Libero) darf rein.','wechsel'],['Bestrafung','Rote Karte: Punkt + Aufschlag für den Gegner.','sanktion'],['Hinausstellung','Rot + Gelb zusammen: raus für den Rest des Satzes.','sanktion'],['Disqualifikation','Rot + Gelb getrennt: raus für den Rest des Spiels.','sanktion'],['Unberechtigter Antrag','z. B. 3. Auszeit – das 1. Mal ohne Strafe, nur Eintrag.','verz']].map(x=>({f:x[0],b:x[1],c:x[2]}))},
+ zahlen:{n:'Zahlen & Maße',ic:'🔢',cards:()=>[['Spielfeld','18 × 9 m','feld'],['Netzhöhe Männer / Frauen','2,43 m / 2,24 m','feld'],['Angriffslinie','3 m von der Mittellinie','feld'],['Antenne über dem Netz','80 cm','feld'],['Ballgewicht','260–280 g','feld'],['Zeit für den Aufschlag','8 Sekunden nach dem Pfiff','aufschlag'],['Berührungen pro Team','3 (Block zählt nicht)','ball'],['Auszeiten pro Satz','2 × 30 Sekunden','wechsel'],['Wechsel pro Satz','6','wechsel'],['Satzgewinn','25 Punkte, 2 Vorsprung','zaehlen'],['Tie-Break','15 Punkte, Seitenwechsel bei 8','zaehlen'],['Satzpause','3 Minuten','zaehlen'],['Erholungszeit Verletzung','3 Minuten, einmal pro Spieler','wechsel'],['Liberos im Spielbericht','bis zu 2, auf dem Feld 1','libero'],['D-Prüfung Theorie','50 Fragen, 40 Minuten, 40 richtig','pruefung']].map(x=>({f:x[0],b:x[1],c:x[2]}))}
+};
+let FC=null;
+function renderDecks(){const p=P();p.cards=p.cards||{};
+ app.innerHTML=`<h1>🃏 Lernkarten</h1><p class="mut">Karte antippen zum Umdrehen. Dann ehrlich sagen, ob du's wusstest. Karten, die du nicht wusstest, kommen am Ende nochmal.</p><div class="grid">${Object.entries(DECKS).map(([k,d])=>{const cs=d.cards();const kn=cs.filter((c,i)=>p.cards[k+i]).length;return `<button class="tile" data-d="${k}"><div style="font-size:28px">${d.ic}</div><div class="t">${d.n}</div><div class="bar"><i style="width:${kn/cs.length*100}%"></i></div><div class="s">${kn}/${cs.length} gewusst</div></button>`}).join('')}</div><p><button class="ghost" id="fcBack">← Zum Quiz</button></p>`;
+ app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>startCards(b.dataset.d));document.getElementById('fcBack').onclick=()=>go('quiz')}
+function startCards(k){const cs=DECKS[k].cards().map((c,i)=>({...c,id:k+i}));FC={k,q:shuffle(cs),done:0,total:cs.length,flip:false};VIEW='cards';showCard()}
+function showCard(){const p=P();
+ if(!FC.q.length){app.innerHTML=`<div class="card" style="text-align:center"><div style="font-size:56px">🎉</div><h2>Stapel geschafft!</h2><p>Alle ${FC.total} Karten gewusst.</p><p><button id="fcAgain">Nochmal</button> <button class="ghost" id="fcDecks">Andere Karten</button></p></div>`;document.getElementById('fcAgain').onclick=()=>startCards(FC.k);document.getElementById('fcDecks').onclick=renderDecks;return}
+ const c=FC.q[0];
+ app.innerHTML=`<div class="qhead"><span>${DECKS[FC.k].ic} ${DECKS[FC.k].n}</span><span>noch ${FC.q.length}</span><button class="small ghost" id="fcQuit">Beenden</button></div>
+ <button id="fcCard" class="card" style="width:100%;min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--ink);background:${FC.flip?'var(--soft)':'var(--card)'};font-weight:500;cursor:pointer;transition:transform .25s">
+ <div class="mut" style="font-size:13px;margin-bottom:8px">${FC.flip?'Rückseite':'Antippen zum Umdrehen'}</div>
+ <div style="font-family:var(--disp);font-size:${FC.flip?22:28}px;font-weight:800;white-space:pre-line;line-height:1.25">${esc(FC.flip?c.b:c.f)}</div></button>
+ ${FC.flip?`<div class="seg" style="justify-content:center"><button id="fcNo" class="ghost">😕 Nochmal</button><button id="fcYes" style="background:var(--ok);color:#fff">😀 Wusste ich</button></div><p style="text-align:center"><button class="small ghost" id="fcLook">📖 Nachlesen</button></p>`:''}`;
+ document.getElementById('fcCard').onclick=()=>{FC.flip=!FC.flip;showCard()};
+ document.getElementById('fcQuit').onclick=renderDecks;
+ if(FC.flip){document.getElementById('fcYes').onclick=()=>{p.cards=p.cards||{};if(!p.cards[c.id]){p.cards[c.id]=1;addXP(1)}save();FC.q.shift();FC.flip=false;showCard()};
+  document.getElementById('fcNo').onclick=()=>{FC.q.push(FC.q.shift());FC.flip=false;showCard()};
+  document.getElementById('fcLook').onclick=()=>lookup(c.c)}}
+
+/* ---------- Rangliste ---------- */
+function renderRang(){
+ const week=new Date(Date.now()-7*864e5).toISOString().slice(0,10);
+ const rows=DB.profiles.map(p=>({p,xp:p.xp,wk:Object.entries(p.days).filter(([d])=>d>=week).reduce((a,[,v])=>a+v,0),ex:p.exams.length?Math.max(...p.exams.map(e=>e.s)):null,rd:Object.keys(p.read).length}));
+ const tbl=(arr,key,fmt)=>`<table class="rank">${arr.slice().sort((a,b)=>(b[key]??-1)-(a[key]??-1)).map((r,i)=>`<tr><td>${['🥇','🥈','🥉'][i]||i+1}</td><td>${r.p.emoji} <b>${esc(r.p.name)}</b>${r.p.id===DB.cur?' <span class="mut">(du)</span>':''}<br><span class="mut" style="font-size:13px">${r.p.level!=null?LEVELS[r.p.level].n:'–'}</span></td><td style="text-align:right"><b>${fmt(r)}</b></td></tr>`).join('')}</table>`;
+ app.innerHTML=`<h1>🏆 Rangliste</h1><p class="mut">Alle Profile auf diesem Gerät.</p>
+ <div class="card"><h3>Diese Woche</h3>${tbl(rows,'wk',r=>r.wk+' XP')}</div>
+ <div class="card"><h3>Gesamt</h3>${tbl(rows,'xp',r=>r.xp+' XP')}</div>
+ <div class="card"><h3>Beste Prüfung</h3>${tbl(rows,'ex',r=>r.ex==null?'–':r.ex+'/50')}</div>
+ <div class="card"><h3>Längste Serie richtiger Antworten</h3>${tbl(rows.map(r=>({...r,bs:r.p.best})),'bs',r=>r.p.best+' 🔥')}</div>`;
+}
+
+hdr();go(P()?(P().level==null?'level':'home'):'profile');
+</script>
+</body>
+</html>
