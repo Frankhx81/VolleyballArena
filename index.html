@@ -109,10 +109,16 @@ input[type=text]{font:inherit;padding:12px;border-radius:12px;border:2px solid v
 const KEY='volleyArena.v1';
 let DB={profiles:[],cur:null};
 try{const s=localStorage.getItem(KEY);if(s)DB=JSON.parse(s)}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+function save(){const p=P();if(p)p.upd=Date.now();try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
 function P(){return DB.profiles.find(p=>p.id===DB.cur)||null}
-function newProfile(name,emoji){const p={id:'p'+Date.now(),name,emoji,level:null,xp:0,read:{},err:{},right:{},exams:[],streak:0,best:0,days:{}};DB.profiles.push(p);DB.cur=p.id;save();return p}
-function addXP(n){const p=P();if(!p)return;p.xp+=n;const d=new Date().toISOString().slice(0,10);p.days[d]=(p.days[d]||0)+n;save();hdr()}
+if(!DB.dev){DB.dev='d'+Math.random().toString(36).slice(2,9)}
+const DEV=DB.dev;
+// XP pro Gerät führen, damit beim Zusammenführen nichts doppelt zählt oder verloren geht
+function fixXP(p){p.xpBy=p.xpBy||{};p.daysBy=p.daysBy||{};if(!Object.keys(p.xpBy).length&&(p.xp||Object.keys(p.days||{}).length)){p.xpBy[DEV]=p.xp||0;p.daysBy[DEV]={...(p.days||{})}}
+ p.xp=Object.values(p.xpBy).reduce((a,b)=>a+b,0);p.days={};for(const dv in p.daysBy)for(const d in p.daysBy[dv])p.days[d]=(p.days[d]||0)+p.daysBy[dv][d];return p}
+DB.profiles.forEach(fixXP);
+function newProfile(name,emoji){const p={id:'p'+Date.now()+Math.random().toString(36).slice(2,5),xpBy:{},daysBy:{},name,emoji,level:null,xp:0,read:{},err:{},right:{},exams:[],streak:0,best:0,days:{}};DB.profiles.push(p);DB.cur=p.id;save();return p}
+function addXP(n){const p=P();if(!p)return;fixXP(p);const d=new Date().toISOString().slice(0,10);p.xpBy[DEV]=(p.xpBy[DEV]||0)+n;p.daysBy[DEV]=p.daysBy[DEV]||{};p.daysBy[DEV][d]=(p.daysBy[DEV][d]||0)+n;fixXP(p);save();hdr()}
 function hdr(){const p=P();document.getElementById('hdrXP').textContent=(p?p.xp:0)+' XP';document.getElementById('hdrProf').textContent=p?p.emoji:'👤'}
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
 const LEVELS=[{n:'Neuling',e:'🌱',d:'Du lernst das Spiel gerade kennen.'},{n:'Hallen-Fan',e:'📣',d:'Grundregeln sitzen, jetzt kommen die Feinheiten.'},{n:'Tribünen-Kenner',e:'🔎',d:'Du siehst schon viel – jetzt Regeldetails und Taktik.'},{n:'Schiri-reif',e:'🏁',d:'Fast alles da – Prüfung üben und Spezialfälle!'}];
@@ -799,8 +805,9 @@ document.getElementById('hdrProf').onclick=()=>go('profile');
 const EMOS=['🏐','🦁','🐺','🦅','🐬','🐯','🦊','🐻','⚡','🔥','⭐','🚀'];
 function renderProfiles(){
  let em=EMOS[Math.floor(Math.random()*EMOS.length)];
- app.innerHTML=`<h1>Wer lernt?</h1><p class="mut">Jeder bekommt ein eigenes Profil mit eigenem Level, XP und Fehlerliste. Alles bleibt auf diesem Gerät.</p>
+ app.innerHTML=`<h1>Wer lernt?</h1><p class="mut">Jeder bekommt ein eigenes Profil mit eigenem Level, XP und Fehlerliste. Schon auf einem anderen Gerät angefangen? Dann unten „Profil empfangen“.</p>
  <div id="plist">${DB.profiles.map(p=>`<button class="prof" data-id="${p.id}"><span class="avatar">${p.emoji}</span><span><b style="font-family:var(--disp);font-size:20px">${esc(p.name)}</b><br><span class="mut" style="font-size:14px">${p.level==null?'Level-Check offen':LEVELS[p.level].e+' '+LEVELS[p.level].n} · ${p.xp} XP</span></span></button>`).join('')}</div>
+ <div class="card"><h3>📲 Andere Geräte</h3><p class="mut">Profile werden pro Gerät gespeichert. Mit einem Link nimmst du deinen Fortschritt mit – oder holst ihn vom anderen Gerät.</p><p>${P()?`<button class="small" id="pTr">Profil „${esc(P().name)}“ senden / empfangen</button>`:`<button class="small" id="pTr2">Profil von anderem Gerät empfangen</button>`}</p></div>
  <div class="card"><h3>Neues Profil</h3><input type="text" id="pname" placeholder="Name, z. B. Finn" maxlength="20">
  <p class="mut" style="margin:10px 0 4px">Bild aussuchen:</p><div class="emo" id="pemo">${EMOS.map(e=>`<button class="${e===em?'on':''}">${e}</button>`).join('')}</div>
  <p><button id="padd">Profil anlegen</button></p></div>
@@ -809,6 +816,8 @@ function renderProfiles(){
  app.querySelectorAll('.prof').forEach(b=>b.onclick=()=>{DB.cur=b.dataset.id;save();hdr();const p=P();go(p.level==null?'level':'home')});
  document.getElementById('pemo').onclick=e=>{const b=e.target.closest('button');if(!b)return;em=b.textContent;app.querySelectorAll('#pemo button').forEach(x=>x.classList.toggle('on',x===b))};
  document.getElementById('padd').onclick=()=>{const n=document.getElementById('pname').value.trim();if(!n){toast('Bitte einen Namen eingeben');return}newProfile(n,em);hdr();go('level')};
+ const ptr=document.getElementById('pTr');if(ptr)ptr.onclick=renderTransfer;
+ const ptr2=document.getElementById('pTr2');if(ptr2)ptr2.onclick=renderReceiveOnly;
  const kt=document.getElementById('kTxt');const kk=DB.kader||DEFAULT_KADER;kt.value=kk.saison+'; '+kk.trainer+'\n'+kk.spieler.map(x=>x.join(' ')).join('\n');
  document.getElementById('kSave').onclick=()=>{const lines=kt.value.split('\n').map(l=>l.trim()).filter(Boolean);const head=lines.shift()||'';const [sa,tr]=head.split(';').map(x=>(x||'').trim());const sp=[];let bad=[];
   lines.forEach(l=>{const m=l.match(/^(Z|D|AA|MB|L)\s+(\S+)\s+(.+)$/i);if(m)sp.push([m[1].toUpperCase(),m[2],m[3].trim()]);else bad.push(l)});
@@ -819,8 +828,68 @@ function renderProfiles(){
  const d=document.getElementById('pdel');if(d)d.onclick=()=>{if(confirm('Profil „'+P().name+'“ wirklich löschen?')){DB.profiles=DB.profiles.filter(p=>p.id!==DB.cur);DB.cur=DB.profiles[0]?.id||null;save();hdr();renderProfiles()}};
 }
 
+
+/* ================= Profil übertragen (ohne Server) ================= */
+async function packProfile(p){let bytes=new TextEncoder().encode(JSON.stringify({v:1,p}));let pre='j';
+ if(window.CompressionStream){try{const st=new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));bytes=new Uint8Array(await new Response(st).arrayBuffer());pre='z'}catch(e){}}
+ let bin='';for(let i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);return pre+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+async function unpackProfile(code){code=String(code).trim();const m=code.match(/[#&?]p=([A-Za-z0-9_-]+)/);if(m)code=m[1];
+ const pre=code[0];let b64=code.slice(1).replace(/-/g,'+').replace(/_/g,'/');while(b64.length%4)b64+='=';
+ let bytes;try{bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0))}catch(e){throw new Error('Der Code ist unvollständig oder falsch kopiert.')}
+ if(pre==='z'){if(!window.DecompressionStream)throw new Error('Dieses Gerät ist zu alt für den Code (bitte iOS aktualisieren).');const st=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));bytes=new Uint8Array(await new Response(st).arrayBuffer())}
+ else if(pre!=='j')throw new Error('Unbekannter Code');
+ let o;try{o=JSON.parse(new TextDecoder().decode(bytes))}catch(e){throw new Error('Der Code ist unvollständig oder falsch kopiert.')}if(!o||!o.p||!o.p.name||!o.p.id)throw new Error('Kein Profil im Code');return o.p}
+function mergeProfile(a,b){const mx=(x,y)=>Math.max(x||0,y||0);const newer=(b.upd||0)>(a.upd||0);
+ ['read','right','err','cards','tries'].forEach(k=>{a[k]=a[k]||{};b[k]=b[k]||{}});a.exams=a.exams||[];
+ a.read={...b.read,...a.read};a.cards={...b.cards,...a.cards};
+ for(const k in b.right)a.right[k]=mx(a.right[k],b.right[k]);
+ for(const k in b.tries){const x=a.tries[k]||[0,0],y=b.tries[k];a.tries[k]=(y[0]+y[1]>x[0]+x[1])?y:x}
+ fixXP(a);fixXP(b);for(const dv in b.xpBy)a.xpBy[dv]=mx(a.xpBy[dv],b.xpBy[dv]);
+ for(const dv in b.daysBy){a.daysBy[dv]=a.daysBy[dv]||{};for(const d in b.daysBy[dv])a.daysBy[dv][d]=mx(a.daysBy[dv][d],b.daysBy[dv][d])}
+ const seen=new Set(a.exams.map(e=>e.d+'|'+e.s+'|'+e.t));(b.exams||[]).forEach(e=>{if(!seen.has(e.d+'|'+e.s+'|'+e.t))a.exams.push(e)});
+ if(newer){a.err=b.err;a.emoji=b.emoji||a.emoji;if(b.track)a.track=b.track}
+ if(b.level!=null)a.level=a.level==null?b.level:Math.max(a.level,b.level);
+ a.best=mx(a.best,b.best);fixXP(a);a.upd=Math.max(a.upd||0,b.upd||0);return a}
+function importProfile(b){let a=DB.profiles.find(p=>p.id===b.id);let msg;
+ if(a){mergeProfile(a,b);msg='Profil „'+a.name+'“ aktualisiert'}
+ else{const same=DB.profiles.find(p=>p.name.trim().toLowerCase()===b.name.trim().toLowerCase());
+  if(same&&confirm('Auf diesem Gerät gibt es schon ein Profil „'+same.name+'“. Zusammenführen? (Fortschritt von beiden wird kombiniert)')){a=mergeProfile(same,b);a.id=b.id;msg='Profile zusammengeführt'}
+  else{a=fixXP(JSON.parse(JSON.stringify(b)));DB.profiles.push(a);msg='Profil „'+a.name+'“ übernommen'}}
+ DB.cur=a.id;try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}hdr();toast(msg);return a}
+function shareUrl(code){return location.href.split('#')[0].split('?')[0]+'#p='+code}
+async function renderTransfer(){const p=P();
+ app.innerHTML=`<h1>📲 Profil übertragen</h1><p class="mut">Dein Fortschritt ist auf jedem Gerät einzeln gespeichert. So bringst du ihn auf ein anderes Gerät:</p>
+ <div class="card"><h3>1. Hier senden</h3><p>Schick dir den Link von „${esc(p.name)}“ – z. B. per AirDrop oder Nachricht an das andere Gerät.</p><p><button id="trShare">📤 Profil-Link teilen</button> <button class="ghost" id="trCopy">📋 Kopieren</button></p><textarea id="trOut" rows="3" readonly style="width:100%;font:12px ui-monospace,Menlo,monospace;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink)">wird erstellt …</textarea></div>
+ <div class="card"><h3>2. Auf dem anderen Gerät öffnen</h3><p>Link antippen – fertig. Gibt es dort schon ein Profil mit demselben Namen, wird beides <b>zusammengeführt</b> (nichts geht verloren).</p><p class="mut">Hast du die Seite auf dem Home-Bildschirm? Dann öffnet sich der Link in Safari statt in der App. In dem Fall: Link kopieren, die App öffnen und unten einfügen.</p>
+ <textarea id="trIn" rows="3" placeholder="Link oder Code hier einfügen" style="width:100%;font:12px ui-monospace,Menlo,monospace;padding:8px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)"></textarea><p><button id="trImp">Übernehmen</button></p></div>
+ <div class="merk">Damit beide Geräte gleich sind: nach dem Lernen einfach wieder in die andere Richtung schicken. Es wird immer zusammengeführt.</div>`;
+ const code=await packProfile(p);const url=shareUrl(code);document.getElementById('trOut').value=url;
+ document.getElementById('trShare').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'Volleyball-Arena: '+p.name,text:'Mein Volleyball-Arena-Profil ('+p.name+')',url})}catch(e){}}else{try{await navigator.clipboard.writeText(url);toast('Link kopiert')}catch(e){document.getElementById('trOut').select()}}};
+ document.getElementById('trCopy').onclick=async()=>{try{await navigator.clipboard.writeText(url);toast('Link kopiert')}catch(e){const t=document.getElementById('trOut');t.select();document.execCommand&&document.execCommand('copy');toast('Link markiert')}};
+ document.getElementById('trImp').onclick=async()=>{const v=document.getElementById('trIn').value;if(!v.trim()){toast('Bitte Link einfügen');return}try{const b=await unpackProfile(v);importProfile(b);go('home')}catch(e){alert('Das hat nicht geklappt: '+e.message)}};
+}
+function renderReceiveOnly(){app.innerHTML=`<h1>📲 Profil empfangen</h1><div class="card"><p>Auf dem anderen Gerät: Profil-Knopf oben rechts → „Profil senden / empfangen“ → Link kopieren. Hier einfügen:</p><textarea id="trIn" rows="4" placeholder="Link oder Code hier einfügen" style="width:100%;font:12px ui-monospace,Menlo,monospace;padding:8px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)"></textarea><p><button id="trImp">Übernehmen</button> <button class="ghost" id="trBack">Zurück</button></p></div>`;
+ document.getElementById('trBack').onclick=renderProfiles;
+ document.getElementById('trImp').onclick=async()=>{try{const b=await unpackProfile(document.getElementById('trIn').value);importProfile(b);go('home')}catch(e){alert('Das hat nicht geklappt: '+e.message)}}}
+async function checkImportLink(){const m=location.hash.match(/^#p=([A-Za-z0-9_-]+)/);if(!m)return false;
+ try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+ try{const b=await unpackProfile(m[1]);importProfile(b);return true}catch(e){alert('Profil-Link konnte nicht gelesen werden: '+e.message);return false}}
+
 /* ---------- Level-Check ---------- */
 function renderLevel(){
+ const p=P();
+ app.innerHTML=`<h2>Wie gut kennst du dich aus, ${esc(p.name)}?</h2><p class="mut">Mach den kurzen Test – oder wähl deinen Level direkt.</p>
+ <div class="card"><button id="lvTest" style="width:100%">🧪 Kurzer Test (8 Fragen, 1 Minute)</button></div>
+ <div class="card"><h3>Level selbst wählen</h3>${LEVELS.map((l,i)=>`<button class="prof" data-lv="${i}"><span class="avatar">${l.e}</span><span><b>${l.n}</b><br><span class="mut" style="font-size:14px">${l.d}</span></span></button>`).join('')}</div>
+ <div class="card"><h3>Schon auf einem anderen Gerät?</h3><p class="mut">Dann hol dir dein Profil von dort, statt neu anzufangen.</p><button class="small ghost" id="lvRecv">📲 Profil empfangen</button></div>`;
+ document.getElementById('lvTest').onclick=runLevelTest;
+ document.getElementById('lvRecv').onclick=()=>{const tmp=P();renderReceiveOnly();const imp=document.getElementById('trImp');const old=imp.onclick;imp.onclick=async()=>{try{const b=await unpackProfile(document.getElementById('trIn').value);
+   // das gerade angelegte leere Profil ersetzen
+   if(tmp&&!tmp.xp&&tmp.level==null&&!Object.keys(tmp.read||{}).length){DB.profiles=DB.profiles.filter(x=>x.id!==tmp.id)}
+   importProfile(b);go('home')}catch(e){alert('Das hat nicht geklappt: '+e.message)}}};
+ app.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{p.level=+b.dataset.lv;save();toast(LEVELS[p.level].e+' '+LEVELS[p.level].n);go('home')});
+}
+function runLevelTest(){
  const p=P();let i=0,score=[0,0,0,0],tot=[0,0,0,0];LCHK.forEach(q=>tot[q[2]]++);
  const step=()=>{
   if(i>=LCHK.length){ // Auswertung
@@ -830,7 +899,7 @@ function renderLevel(){
    app.innerHTML=`<div class="card" style="text-align:center"><div style="font-size:60px">${LEVELS[lvl].e}</div><h2>${esc(p.name)}: ${LEVELS[lvl].n}</h2><p>${LEVELS[lvl].d}</p>
    <p class="mut">Kapitel, die du sicher schon kennst, sind mit „✓ kennst du“ markiert – du kannst sie überspringen.</p>
    <p><button id="lgo">Los geht's</button> <button class="ghost" id="lre">Nochmal testen</button></p></div>`;
-   document.getElementById('lgo').onclick=()=>go('home');document.getElementById('lre').onclick=renderLevel;return}
+   document.getElementById('lgo').onclick=()=>go('home');document.getElementById('lre').onclick=runLevelTest;return}
   const q=LCHK[i];const opts=shuffle(q[1].map((t,j)=>({t,ok:j===0})));
   app.innerHTML=`<h2>Kurzer Level-Check</h2><p class="mut">${i+1} von ${LCHK.length} · Wenn du's nicht weißt: einfach „Weiß ich nicht“. So fangen wir auf deinem Level an.</p>
   <div class="card"><p style="font-weight:600;font-size:18px">${esc(q[0])}</p>${opts.map((o,j)=>`<button class="opt" data-j="${j}">${esc(o.t)}</button>`).join('')}<button class="ghost small" id="lskip" style="margin-top:6px">🤷 Weiß ich nicht</button></div>`;
@@ -848,7 +917,7 @@ function renderHome(){
  const best=p.exams.length?Math.max(...p.exams.map(e=>e.s)):null;
  const trk=p.track||'regeln';const hap=(trk==='regeln'?RULES:TACT).find(c=>!p.read[c.id]&&!(p.level!=null&&c.lvl<p.level))||(trk==='regeln'?RULES:TACT).find(c=>!p.read[c.id]);
  app.innerHTML=`<h1>Hallo ${esc(p.name)} ${p.emoji}</h1>
- ${lv?`<p class="mut">${lv.e} Level: <b>${lv.n}</b> · <a href="#" id="relv">Level neu testen</a></p>`:`<div class="card"><b>Noch kein Level-Check.</b> <button class="small" id="dolv">Jetzt in 1 Minute</button></div>`}
+ ${lv?`<p class="mut">${lv.e} Level: <b>${lv.n}</b> · <a href="#" id="relv">Level ändern</a> · <a href="#" id="homeTr">📲 Auf anderes Gerät</a></p>`:`<div class="card"><b>Noch kein Level-Check.</b> <button class="small" id="dolv">Jetzt in 1 Minute</button></div>`}
  ${hap?`<div class="card" style="border:2px solid var(--acc)"><div class="mut" style="font-size:13px;font-weight:700">🍪 DEIN NÄCHSTES HÄPPCHEN · ca. ${minutes(hap)} Min.</div><h3 style="margin:.2em 0">${hap.ic} ${hap.t}</h3><p class="mut" style="margin:.2em 0 .8em">Lesen, dann die Fragen dazu.</p><button id="hapGo">Los</button> <span class="seg" style="display:inline-flex;margin:0 0 0 6px"><button class="small ${trk==='regeln'?'on':''}" data-trk="regeln">Schiri</button><button class="small ${trk==='taktik'?'on':''}" data-trk="taktik">Tribüne</button></span></div>`:`<div class="card">🎉 Du hast alle Kapitel in diesem Bereich gelesen! Jetzt: Prüfung üben.</div>`}
  <div class="grid">
  <button class="tile" data-go="regeln"><div style="font-size:28px">🧑‍⚖️</div><div class="t">Regeln & Schiri</div><div class="s">Spielen, pfeifen, D-Prüfung – einfach erklärt</div><div class="bar"><i style="width:${rn/rt*100}%"></i></div><div class="s">${rn}/${rt} gelesen</div></button>
@@ -862,6 +931,7 @@ function renderHome(){
  const hgp=document.getElementById('homeGap');if(hgp){const g=gapStats().filter(x=>x.n>=3&&x.rate<.6).sort((a,b)=>a.rate-b.rate);hgp.onclick=()=>lookup(g[0].c.id)}
  const hg=document.getElementById('hapGo');if(hg)hg.onclick=()=>go(trk,hap.id);
  app.querySelectorAll('[data-trk]').forEach(b=>b.onclick=()=>{p.track=b.dataset.trk;save();renderHome()});
+ const htr=document.getElementById('homeTr');if(htr)htr.onclick=e=>{e.preventDefault();renderTransfer()};
  const r=document.getElementById('relv');if(r)r.onclick=e=>{e.preventDefault();go('level')};
  const d=document.getElementById('dolv');if(d)d.onclick=()=>go('level');
 }
@@ -1109,7 +1179,8 @@ function renderRang(){
  <div class="card"><h3>Längste Serie richtiger Antworten</h3>${tbl(rows.map(r=>({...r,bs:r.p.best})),'bs',r=>r.p.best+' 🔥')}</div>`;
 }
 
-hdr();go(P()?(P().level==null?'level':'home'):'profile');
+window.addEventListener('hashchange',async()=>{if(await checkImportLink())go('home')});
+(async()=>{await checkImportLink();hdr();go(P()?(P().level==null?'level':'home'):'profile')})();
 </script>
 </body>
 </html>

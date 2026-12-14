@@ -24,5 +24,6 @@ Entweder in der App: Profil-Knopf oben rechts → „SVG-Kader“ → Zeilen än
 Oder für alle Geräte: In `index.html` den Block `DEFAULT_KADER` ändern (eine Zeile pro Spieler: Rolle, Nummer, Name).
 
 ## Hinweise
-- Profile und Fortschritt werden im Browser des jeweiligen Geräts gespeichert. Die Rangliste vergleicht die Profile auf demselben Gerät.
+- Profile und Fortschritt werden im Browser des jeweiligen Geräts gespeichert. Mit „📲 Auf anderes Gerät“ schickst du ein Profil per Link (AirDrop, Nachricht) auf ein anderes Gerät. Gibt es dort schon ein Profil mit dem Namen, wird zusammengeführt – nichts geht verloren.
+- Die Rangliste vergleicht die Profile auf demselben Gerät.
 - Prüfungsangaben laut NWVV-Lehrgangsleitfaden und Schiedsrichterordnung (Stand 01.07.2026). Maßgeblich ist die Ausschreibung des Lehrgangs in SAMS.
