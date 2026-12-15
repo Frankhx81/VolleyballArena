@@ -16,7 +16,8 @@ Eine einzige Datei (`index.html`), keine Anmeldung, läuft auf iPad, iPhone und 
 - **Rotation:** alle 6 Rotationen mit Laufwegen, Positionsfehler-Trainer, selbst aufstellen
 - **Quiz:** gemischt, nach Thema, Fehler-Training, Prüfung mit 50 Fragen in 40 Minuten; bei Fehlern direkt „Nachlesen“
 - **Lückenübersicht:** pro Thema, wie viel schon sitzt – mit Nachlesen und Üben
-- **Lernkarten:** Handzeichen, Begriffe, Zahlen & Maße
+- **Lernkarten:** Handzeichen mit Bildern (in beide Richtungen), Begriffe, Zahlen & Maße
+- **Handzeichen-Bildtafel:** alle Schiri- und Linienrichter-Zeichen als (bewegte) Figuren
 - **Profile & Rangliste:** jeder mit eigenem Level, XP und Fehlerliste
 
 ## Neue Saison – Kader austauschen

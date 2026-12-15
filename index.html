@@ -87,6 +87,7 @@ input[type=text]{font:inherit;padding:12px;border-radius:12px;border:2px solid v
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:50;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none}
 .toast.on{opacity:1}
 .rank td:first-child{font-family:var(--disp);font-size:22px;width:44px}
+.sigs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}.sig{background:var(--soft);border-radius:12px;padding:6px 8px 10px;text-align:center;font-size:14px}.sig svg{width:100%;max-width:150px;margin:0 auto}
 .hz{display:grid;grid-template-columns:44px 1fr;gap:4px 10px;align-items:start}.hz b{font-family:var(--disp);font-size:20px;color:var(--acc)}
 .flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.flow span{background:var(--soft);border-radius:10px;padding:6px 10px;font-size:14px}.flow em{font-style:normal;color:var(--mut)}
 </style>
@@ -142,6 +143,71 @@ function K(){const k=DB.kader||DEFAULT_KADER;const o={saison:k.saison,stand:k.st
 const last=n=>String(n).trim().split(' ').slice(-1)[0];
 const pn=p=>(p[0]&&p[0]!=='?'?'#'+p[0]+' ':'')+p[1];
 const ROLE={Z:{n:'Zuspieler',c:'var(--z)'},D:{n:'Diagonal',c:'var(--d)'},AA:{n:'Außenangreifer',c:'var(--aa)'},MB:{n:'Mittelblocker',c:'var(--mb)'},L:{n:'Libero',c:'var(--li)'}};
+
+/* ================= Schiri-Handzeichen (eigene Zeichnungen) ================= */
+// Schiri-Figur: Arme über Winkel. Positiver Winkel = im Uhrzeigersinn (Arm nach unten = 0, +90 = zeigt nach links im Bild)
+const HZSH={R:[47,46],L:[73,46]};const HZUA=24,HZFA=22;
+function hzHand(ex){let s='';const y=HZUA+HZFA;// in Unterarm-Koordinaten: Hand bei (0,y)
+ if(ex.card)s+=`<rect x="-6" y="${y-2}" width="12" height="16" rx="2" fill="${ex.card==='Y'?'#f5c400':'#d1323a'}" stroke="#333" stroke-width=".8"/>`;
+ if(ex.card2)s+=`<rect x="-1" y="${y+1}" width="12" height="16" rx="2" fill="${ex.card2==='Y'?'#f5c400':'#d1323a'}" stroke="#333" stroke-width=".8"/>`;
+ if(ex.flag)s+=`<line x1="0" y1="${y}" x2="0" y2="${y+22}" stroke="#555" stroke-width="2"/><rect x="0" y="${y+8}" width="14" height="12" fill="${ex.flag}" stroke="#333" stroke-width=".6"/>`;
+ if(ex.f){const n=ex.f;for(let i=0;i<n;i++){const a=(n===1?0:(-35+70*i/(n-1)))*Math.PI/180;s+=`<line x1="0" y1="${y+2}" x2="${Math.sin(a)*9}" y2="${y+2+Math.cos(a)*9}" stroke="#e8b48a" stroke-width="2.6" stroke-linecap="round"/>`}}
+ if(ex.thumb)s+=`<line x1="0" y1="${y+2}" x2="0" y2="${y+11}" stroke="#e8b48a" stroke-width="3.2" stroke-linecap="round"/>`;
+ if(ex.palm)s+=`<ellipse cx="0" cy="${y+5}" rx="6" ry="7" fill="#e8b48a" stroke="#b9805a" stroke-width=".8"/>`;
+ return s+`<circle cx="0" cy="${y}" r="4.6" fill="#e8b48a" stroke="#b9805a" stroke-width=".8"/>`}
+function hzArm(side,a){const [x,y]=HZSH[side];const sh=a.s||0,el=a.e||0;
+ const anS=a.as?`<animateTransform attributeName="transform" type="rotate" values="${a.as.map(v=>v+' '+x+' '+y).join(';')}" dur="${a.d||1.6}s" repeatCount="indefinite"/>`:'';
+ const anE=a.ae?`<animateTransform attributeName="transform" type="rotate" values="${a.ae.map(v=>v+' 0 '+HZUA).join(';')}" dur="${a.d||1.6}s" repeatCount="indefinite"/>`:'';
+ return `<g transform="rotate(${sh} ${x} ${y})">${anS}<g transform="translate(${x} ${y})"><line x1="0" y1="0" x2="0" y2="${HZUA}" stroke="#1d3d8f" stroke-width="7" stroke-linecap="round"/>
+ <g transform="rotate(${el} 0 ${HZUA})">${anE}<line x1="0" y1="${HZUA}" x2="0" y2="${HZUA+HZFA}" stroke="#e8b48a" stroke-width="5.5" stroke-linecap="round"/>${hzHand(a.x||{})}</g></g></g>`}
+function hzBody(){return `<line x1="53" y1="100" x2="51" y2="134" stroke="#333" stroke-width="7" stroke-linecap="round"/><line x1="67" y1="100" x2="69" y2="134" stroke="#333" stroke-width="7" stroke-linecap="round"/>
+<rect x="44" y="40" width="32" height="62" rx="10" fill="#fff" stroke="#1d3d8f" stroke-width="2"/><rect x="44" y="40" width="32" height="12" rx="6" fill="#1d3d8f"/>
+<circle cx="60" cy="25" r="11" fill="#e8b48a" stroke="#b9805a"/><path d="M49 22 q11 -14 22 0" fill="#5a3a22"/><circle cx="60" cy="40" r="2" fill="#555"/>`}
+function hzFig(sig){const back=(sig.back||[]).join('');const front=(sig.front||[]).join('');
+ const arms=['R','L'].map(k=>sig[k]?hzArm(k,sig[k]):hzArm(k,{s:k==='R'?8:-8,e:0}));
+ const order=sig.Rlast?[hzBody(),arms[1],arms[0]]:sig.Lfront?[arms[0],hzBody(),arms[1]]:sig.Rfront?[arms[1],hzBody(),arms[0]]:[hzBody(),...arms];
+ return `<svg viewBox="-4 -26 132 166" role="img" aria-label="${sig.t}">${back}${order.join('')}${front}</svg>`}
+const HZNET='<line x1="112" y1="20" x2="112" y2="138" stroke="#555" stroke-width="3"/><rect x="106" y="20" width="12" height="4" fill="#fff" stroke="#555"/><path d="M106 24 h12 M106 32 h12 M106 40 h12 M106 48 h12 M106 56 h12" stroke="#999" stroke-width=".7"/>';
+const HZFLOOR='<line x1="0" y1="136" x2="120" y2="136" stroke="#999" stroke-width="2"/>';
+const HZBALLIN='<line x1="88" y1="134" x2="118" y2="134" stroke="#fff" stroke-width="3"/><circle cx="104" cy="128" r="6" fill="#ffd23f" stroke="#333"/>';
+const HZSIGS=[
+{n:'1',t:'Aufschlag frei',L:{s:-20,as:[-15,-80,-15],d:1.4},back:[HZFLOOR]},
+{n:'2',t:'Aufschlagende Mannschaft',L:{s:-90,x:{palm:1}},back:[HZFLOOR]},
+{n:'3',t:'Seitenwechsel',R:{s:20,e:-110,as:[20,45,20],d:1.2},L:{s:-20,e:110,as:[-45,-20,-45],d:1.2}},
+{n:'4',t:'Auszeit',Rlast:1,L:{s:-35,e:215,x:{f:4}},R:{s:-112,e:22,x:{palm:1}}},
+{n:'5',t:'Wechsel',R:{s:25,e:-115,ae:[-115,-95,-115],d:.8},L:{s:-25,e:115,ae:[95,115,95],d:.8}},
+{n:'6a',t:'Verwarnung (gelbe Karte)',L:{s:-150,x:{card:'Y'}}},
+{n:'6b',t:'Bestrafung (rote Karte)',L:{s:-150,x:{card:'R'}}},
+{n:'7',t:'Hinausstellung',L:{s:-150,x:{card:'R',card2:'Y'}}},
+{n:'8',t:'Disqualifikation',R:{s:150,x:{card:'Y'}},L:{s:-150,x:{card:'R'}}},
+{n:'9',t:'Satz-/Spielende',R:{s:30,e:-150,x:{palm:1}},L:{s:-30,e:150,x:{palm:1}}},
+{n:'10',t:'Hochwurf nicht ausgeführt',L:{s:-30,as:[-20,-75,-20],d:2,x:{palm:1}}},
+{n:'11',t:'Aufschlag zu langsam (8)',R:{s:45,e:125,x:{f:4}},L:{s:-45,e:-125,x:{f:4}}},
+{n:'12',t:'Blockfehler / Sichtblock',R:{s:172,x:{f:5}},L:{s:-172,x:{f:5}}},
+{n:'13',t:'Positions-/Rotationsfehler',L:{s:-35,e:-95,x:{f:1}},front:['<circle cx="108" cy="58" r="9" fill="none" stroke="#d1323a" stroke-width="2" stroke-dasharray="4 3"><animateTransform attributeName="transform" type="rotate" values="0 108 58;360 108 58" dur="1.2s" repeatCount="indefinite"/></circle>']},
+{n:'14',t:'Ball „in“',L:{s:-38,x:{f:1}},back:[HZFLOOR,HZBALLIN]},
+{n:'15',t:'Ball „aus“',R:{s:15,e:155,x:{palm:1}},L:{s:-15,e:-155,x:{palm:1}}},
+{n:'16',t:'Fangen / Werfen',L:{s:-10,e:-70,ae:[-60,-150,-60],d:2.2,x:{palm:1}}},
+{n:'17',t:'Doppelberührung',L:{s:-25,e:-140,x:{f:2}}},
+{n:'18',t:'Vier Berührungen',L:{s:-25,e:-140,x:{f:4}}},
+{n:'19',t:'Netzberührung',L:{s:-100,x:{palm:1}},back:[HZNET]},
+{n:'20',t:'Übergreifen',L:{s:-150,e:40,x:{palm:1}},back:[HZNET]},
+{n:'21',t:'Angriffsfehler',L:{s:-20,e:-140,ae:[-150,-40,-150],d:1.3,x:{palm:1}}},
+{n:'22',t:'Mittellinie / Linie',L:{s:-30,x:{f:1}},back:[HZFLOOR,'<line x1="84" y1="134" x2="120" y2="134" stroke="#d1323a" stroke-width="3"/>']},
+{n:'23',t:'Doppelfehler',R:{s:30,e:140,x:{thumb:1}},L:{s:-30,e:-140,x:{thumb:1}}},
+{n:'24',t:'Ball berührt',Rlast:1,L:{s:-35,e:215,x:{f:4}},R:{s:-112,e:22,ae:[10,40,10],d:.9,x:{palm:1}}},
+{n:'25',t:'Verzögerung (Karte ans Handgelenk)',Rlast:1,L:{s:-35,e:215,x:{palm:1}},R:{s:-50,e:-49,x:{card:'Y'}}},
+{n:'LR1',t:'Linienrichter: in',R:{s:5,x:{flag:'#d1323a'}},back:[HZFLOOR]},
+{n:'LR2',t:'Linienrichter: aus',R:{s:178,x:{flag:'#d1323a'}}},
+{n:'LR3',t:'Linienrichter: berührt',R:{s:172,x:{flag:'#d1323a'}},L:{s:-150,e:-30,x:{palm:1}}},
+{n:'LR4',t:'Linienrichter: Antenne / Fußfehler',R:{s:150,as:[130,175,130],d:.7,x:{flag:'#d1323a'}},L:{s:-90,x:{f:1}}},
+{n:'LR5',t:'Linienrichter: nicht gesehen',R:{s:30,e:-150,x:{flag:'#d1323a'}},L:{s:-30,e:150,x:{palm:1}}}
+];
+
+
+const HZLR={LR1:'Fahne nach unten zeigen',LR2:'Fahne senkrecht hochhalten',LR3:'Fahne hoch, mit der freien Hand oben auf die Fahne tippen',LR4:'Fahne über dem Kopf schwenken und auf die Antenne bzw. Linie zeigen',LR5:'Arme und Hände vor der Brust kreuzen'};
+function hzDesc(n){const h=HZ.find(x=>x[0]===n);return h?h[2]:HZLR[n]||''}
+function hzGrid(){return `<div class="sigs">${HZSIGS.map(sg=>`<div class="sig">${hzFig(sg)}<div><b>${sg.n.startsWith('LR')?'🚩':sg.n}</b> ${esc(sg.t)}</div><div class="mut" style="font-size:12px;line-height:1.3;margin-top:2px">${esc(hzDesc(sg.n))}</div></div>`).join('')}</div>`}
 
 /* ================= Grafiken ================= */
 function courtFull(){ // ganzes Feld von der Seite
@@ -372,30 +438,7 @@ ${attackSvg()}
 <ul><li><b>1. SR pfeift:</b> ① Mannschaft, die aufschlägt → ② Art des Fehlers → ③ Spieler (wenn nötig).</li>
 <li><b>2. SR pfeift:</b> ① Art des Fehlers → ② Spieler → ③ dann zeigt er die aufschlagende Mannschaft, <b>nachdem</b> der 1. SR sie gezeigt hat.</li>
 <li><b>Doppelfehler:</b> beide Daumen hoch, der Ballwechsel wird wiederholt.</li></ul>
-<h3>Wichtige Handzeichen</h3>
-<div class="hz">
-<b>1</b><span>Aufschlag frei: Handbewegung in Aufschlagrichtung</span>
-<b>2</b><span>Aufschlagende Mannschaft: Arm zur Seite des Teams ausstrecken</span>
-<b>3</b><span>Seitenwechsel: Unterarme vor und hinter dem Körper drehen</span>
-<b>4</b><span>Auszeit: „T“ mit den Händen, dann aufs Team zeigen</span>
-<b>5</b><span>Wechsel: Unterarme umeinander kreisen</span>
-<b>9</b><span>Satz-/Spielende: Unterarme vor der Brust kreuzen</span>
-<b>11</b><span>Aufschlag zu langsam: 8 Finger zeigen</span>
-<b>12</b><span>Blockfehler / Sichtblock: beide Arme senkrecht hoch, Handflächen vorn</span>
-<b>13</b><span>Positions-/Rotationsfehler: Zeigefinger kreist</span>
-<b>14</b><span>Ball „in“: Arm und Finger auf den Boden zeigen</span>
-<b>15</b><span>Ball „aus“: Unterarme senkrecht hoch, Handflächen zum Körper</span>
-<b>16</b><span>Fangen/Werfen: Unterarm langsam heben, Handfläche oben</span>
-<b>17</b><span>Doppelberührung: 2 Finger</span>
-<b>18</b><span>Vier Berührungen: 4 Finger</span>
-<b>19</b><span>Netzberührung: auf die Netzseite zeigen</span>
-<b>20</b><span>Übergreifen: Hand übers Netz, Handfläche nach unten</span>
-<b>21</b><span>Angriffsfehler: Unterarm abwärts, Hand offen</span>
-<b>22</b><span>Mittellinie / Ball unterm Netz / Fußfehler Aufschlag: auf die Linie zeigen</span>
-<b>23</b><span>Doppelfehler: beide Daumen hoch</span>
-<b>24</b><span>Ball berührt (Touch): mit einer Hand über die Fingerspitzen der anderen streichen</span>
-<b>25</b><span>Verzögerung: gelbe/rote Karte ans Handgelenk</span></div>
-<div class="kenner"><b>Linienrichter-Fahne:</b> nach unten = in, hoch = aus, hoch + Hand oben auf die Fahne = berührt, Fahne schwenken + zeigen = Antenne/Fußfehler, Arme vor der Brust kreuzen = nicht gesehen.</div>`},
+<h3>Die Handzeichen</h3><p class="mut">Bewegte Figuren zeigen die Bewegung des Zeichens. Die Zeichnungen sind vereinfacht nach den offiziellen Zeichen.</p>${hzGrid()}`},
 {id:'stoer',ic:'⚠️',t:'Besondere Situationen',lvl:3,html:()=>`
 <ul><li><b>Störung von außen</b> (zweiter Ball rollt aufs Feld, Gegenstand von der Tribüne): sofort abpfeifen, Ballwechsel <b>wiederholen</b>.</li>
 <li><b>Schwere Verletzung</b> im Ballwechsel: sofort unterbrechen, Hilfe aufs Feld, Ballwechsel wiederholen.</li>
@@ -1231,7 +1274,8 @@ function bindGaps(){app.querySelectorAll('[data-gl]').forEach(b=>b.onclick=()=>l
 /* ---------- Lernkarten ---------- */
 const HZ=[['1','Aufschlag frei','Handbewegung in Aufschlagrichtung'],['2','Aufschlagende Mannschaft','Arm zur Seite des Teams ausstrecken'],['3','Seitenwechsel','Unterarme vor und hinter dem Körper drehen'],['4','Auszeit','„T“ mit den Händen, dann aufs Team zeigen'],['5','Wechsel','Unterarme umeinander kreisen'],['6a','Verwarnung (Fehlverhalten)','Gelbe Karte zeigen'],['6b','Bestrafung','Rote Karte zeigen'],['7','Hinausstellung','Rote und gelbe Karte zusammen in einer Hand'],['8','Disqualifikation','Rote und gelbe Karte getrennt, eine pro Hand'],['9','Satz-/Spielende','Unterarme vor der Brust kreuzen'],['10','Ball beim Aufschlag nicht hochgeworfen','Arm gestreckt heben, Handfläche oben'],['11','Aufschlag zu langsam','8 Finger zeigen'],['12','Blockfehler / Sichtblock','Beide Arme senkrecht hoch, Handflächen nach vorn'],['13','Positions- oder Rotationsfehler','Zeigefinger macht einen Kreis'],['14','Ball „in“','Arm und Finger auf den Boden zeigen'],['15','Ball „aus“','Unterarme senkrecht hoch, Handflächen zum Körper'],['16','Fangen/Werfen','Unterarm langsam heben, Handfläche oben'],['17','Doppelberührung','Zwei Finger gespreizt'],['18','Vier Berührungen','Vier Finger gespreizt'],['19','Netzberührung','Auf die Seite des Netzes zeigen'],['20','Übergreifen','Hand übers Netz, Handfläche nach unten'],['21','Angriffsfehler','Unterarm nach unten bewegen, Hand offen'],['22','Mittellinie / Ball unterm Netz / Fußfehler','Auf die Linie zeigen'],['23','Doppelfehler','Beide Daumen hoch'],['24','Ball berührt','Handfläche über die Fingerspitzen der anderen Hand streichen'],['25','Verzögerung','Gelbe (Verwarnung) oder rote Karte (Bestrafung) ans Handgelenk']];
 const DECKS={
- hz:{n:'Handzeichen',ic:'✋',cards:()=>HZ.map(h=>({f:'Welches Zeichen?\n'+h[1],b:h[2]+'\n(Zeichen '+h[0]+')',c:'sr'}))},
+ hz:{n:'Handzeichen: Bild → Name',ic:'✋',cards:()=>HZSIGS.map(sg=>({f:'Welches Zeichen ist das?',fi:hzFig(sg),b:sg.t+'\n'+hzDesc(sg.n),c:'sr'}))},
+ hzr:{n:'Handzeichen: Name → Bild',ic:'🧑‍⚖️',cards:()=>HZSIGS.map(sg=>({f:'Wie zeigst du:\n'+sg.t+'?',b:hzDesc(sg.n),bi:hzFig(sg),c:'sr'}))},
  begriffe:{n:'Begriffe',ic:'💬',cards:()=>[['Libero','Annahme- und Abwehrspezialist, nur hinten. Kein Aufschlag, kein Block, kein Angriff über der Netzkante.','libero'],['Diagonal','Angreifer, der in der Rotation gegenüber vom Zuspieler steht (1↔4, 2↔5, 3↔6). Spielt meist keine Annahme.','pos'],['Läufer','Zuspieler, der von hinten nach vorne zum Zuspielen läuft.','system'],['Pipe','Hinterfeldangriff über die Mitte, Absprung hinter der 3-m-Linie.','pipe'],['Float','Flatteraufschlag ohne Drall – flattert und bricht spät weg.','druck'],['Sideout','Punkt der annehmenden Mannschaft, sie bekommt den Aufschlag.','statistik'],['Break','Punkt bei eigenem Aufschlag.','statistik'],['Ass','Direkter Punkt mit dem Aufschlag.','statistik'],['Block-out','Angriff an die Blockhände, Ball fliegt ins Aus – Punkt für den Angreifer.','angriffe'],['Leger','Ball wird nur angetippt, über oder hinter den Block.','angriffe'],['Schnellangriff','Mitte springt ab, bevor der Ball beim Zuspieler ist (1. Tempo).','angriffe'],['Freeball','Gegner kann nur noch leicht rüberspielen.','statistik'],['Overpass','Annahme fliegt direkt übers Netz.','statistik'],['Doppelwechsel','Zuspieler und Diagonal werden gleichzeitig getauscht – vorne stehen dann 3 Angreifer.','wechseltak'],['Sichtblock','Aufschlagende Mannschaft verdeckt dem Gegner Aufschläger und Flugbahn.','aufschlag'],['Positionsfehler','Annahme steht beim Aufschlag nicht in der richtigen Ordnung.','aufstellung'],['Rotationsfehler','Der falsche Spieler schlägt auf.','aufstellung'],['Ausnahmewechsel','Verletzter Spieler kann nicht normal ersetzt werden – jeder Ersatz (außer Libero) darf rein.','wechsel'],['Bestrafung','Rote Karte: Punkt + Aufschlag für den Gegner.','sanktion'],['Hinausstellung','Rot + Gelb zusammen: raus für den Rest des Satzes.','sanktion'],['Disqualifikation','Rot + Gelb getrennt: raus für den Rest des Spiels.','sanktion'],['Unberechtigter Antrag','z. B. 3. Auszeit – das 1. Mal ohne Strafe, nur Eintrag.','verz']].map(x=>({f:x[0],b:x[1],c:x[2]}))},
  zahlen:{n:'Zahlen & Maße',ic:'🔢',cards:()=>[['Spielfeld','18 × 9 m','feld'],['Netzhöhe Männer / Frauen','2,43 m / 2,24 m','feld'],['Angriffslinie','3 m von der Mittellinie','feld'],['Antenne über dem Netz','80 cm','feld'],['Ballgewicht','260–280 g','feld'],['Zeit für den Aufschlag','8 Sekunden nach dem Pfiff','aufschlag'],['Berührungen pro Team','3 (Block zählt nicht)','ball'],['Auszeiten pro Satz','2 × 30 Sekunden','wechsel'],['Wechsel pro Satz','6','wechsel'],['Satzgewinn','25 Punkte, 2 Vorsprung','zaehlen'],['Tie-Break','15 Punkte, Seitenwechsel bei 8','zaehlen'],['Satzpause','3 Minuten','zaehlen'],['Erholungszeit Verletzung','3 Minuten, einmal pro Spieler','wechsel'],['Liberos im Spielbericht','bis zu 2, auf dem Feld 1','libero'],['D-Prüfung Theorie','50 Fragen, 40 Minuten, 40 richtig','pruefung']].map(x=>({f:x[0],b:x[1],c:x[2]}))}
 };
@@ -1246,7 +1290,7 @@ function showCard(){const p=P();
  app.innerHTML=`<div class="qhead"><span>${DECKS[FC.k].ic} ${DECKS[FC.k].n}</span><span>noch ${FC.q.length}</span><button class="small ghost" id="fcQuit">Beenden</button></div>
  <button id="fcCard" class="card" style="width:100%;min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--ink);background:${FC.flip?'var(--soft)':'var(--card)'};font-weight:500;cursor:pointer;transition:transform .25s">
  <div class="mut" style="font-size:13px;margin-bottom:8px">${FC.flip?'Rückseite':'Antippen zum Umdrehen'}</div>
- <div style="font-family:var(--disp);font-size:${FC.flip?22:28}px;font-weight:800;white-space:pre-line;line-height:1.25">${esc(FC.flip?c.b:c.f)}</div></button>
+ ${(FC.flip?c.bi:c.fi)?`<div style="width:min(240px,70vw)">${FC.flip?c.bi:c.fi}</div>`:''}<div style="font-family:var(--disp);font-size:${FC.flip?20:(c.fi?22:28)}px;font-weight:800;white-space:pre-line;line-height:1.25">${esc(FC.flip?c.b:c.f)}</div></button>
  ${FC.flip?`<div class="seg" style="justify-content:center"><button id="fcNo" class="ghost">😕 Nochmal</button><button id="fcYes" style="background:var(--ok);color:#fff">😀 Wusste ich</button></div><p style="text-align:center"><button class="small ghost" id="fcLook">📖 Nachlesen</button></p>`:''}`;
  document.getElementById('fcCard').onclick=()=>{FC.flip=!FC.flip;showCard()};
  document.getElementById('fcQuit').onclick=renderDecks;
