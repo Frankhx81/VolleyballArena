@@ -109,7 +109,8 @@ input[type=text]{font:inherit;padding:12px;border-radius:12px;border:2px solid v
 const KEY='volleyArena.v1';
 let DB={profiles:[],cur:null};
 try{const s=localStorage.getItem(KEY);if(s)DB=JSON.parse(s)}catch(e){}
-function save(){const p=P();if(p)p.upd=Date.now();try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+function save(){const p=P();if(p)p.upd=Date.now();store();if(typeof cloudSoon==='function')cloudSoon()}
 function P(){return DB.profiles.find(p=>p.id===DB.cur)||null}
 if(!DB.dev){DB.dev='d'+Math.random().toString(36).slice(2,9)}
 const DEV=DB.dev;
@@ -119,7 +120,7 @@ function fixXP(p){p.xpBy=p.xpBy||{};p.daysBy=p.daysBy||{};if(!Object.keys(p.xpBy
 DB.profiles.forEach(fixXP);
 function newProfile(name,emoji){const p={id:'p'+Date.now()+Math.random().toString(36).slice(2,5),xpBy:{},daysBy:{},name,emoji,level:null,xp:0,read:{},err:{},right:{},exams:[],streak:0,best:0,days:{}};DB.profiles.push(p);DB.cur=p.id;save();return p}
 function addXP(n){const p=P();if(!p)return;fixXP(p);const d=new Date().toISOString().slice(0,10);p.xpBy[DEV]=(p.xpBy[DEV]||0)+n;p.daysBy[DEV]=p.daysBy[DEV]||{};p.daysBy[DEV][d]=(p.daysBy[DEV][d]||0)+n;fixXP(p);save();hdr()}
-function hdr(){const p=P();document.getElementById('hdrXP').textContent=(p?p.xp:0)+' XP';document.getElementById('hdrProf').textContent=p?p.emoji:'👤'}
+function hdr(){const p=P();document.getElementById('hdrXP').textContent=(typeof cloudIcon==='function'?cloudIcon():'')+(p?p.xp:0)+' XP';document.getElementById('hdrProf').textContent=p?p.emoji:'👤'}
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
 const LEVELS=[{n:'Neuling',e:'🌱',d:'Du lernst das Spiel gerade kennen.'},{n:'Hallen-Fan',e:'📣',d:'Grundregeln sitzen, jetzt kommen die Feinheiten.'},{n:'Tribünen-Kenner',e:'🔎',d:'Du siehst schon viel – jetzt Regeldetails und Taktik.'},{n:'Schiri-reif',e:'🏁',d:'Fast alles da – Prüfung üben und Spezialfälle!'}];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -807,15 +808,17 @@ function renderProfiles(){
  let em=EMOS[Math.floor(Math.random()*EMOS.length)];
  app.innerHTML=`<h1>Wer lernt?</h1><p class="mut">Jeder bekommt ein eigenes Profil mit eigenem Level, XP und Fehlerliste. Schon auf einem anderen Gerät angefangen? Dann unten „Profil empfangen“.</p>
  <div id="plist">${DB.profiles.map(p=>`<button class="prof" data-id="${p.id}"><span class="avatar">${p.emoji}</span><span><b style="font-family:var(--disp);font-size:20px">${esc(p.name)}</b><br><span class="mut" style="font-size:14px">${p.level==null?'Level-Check offen':LEVELS[p.level].e+' '+LEVELS[p.level].n} · ${p.xp} XP</span></span></button>`).join('')}</div>
+ ${cloudCardHTML()}
  <div class="card"><h3>📲 Andere Geräte</h3><p class="mut">Profile werden pro Gerät gespeichert. Mit einem Link nimmst du deinen Fortschritt mit – oder holst ihn vom anderen Gerät.</p><p>${P()?`<button class="small" id="pTr">Profil „${esc(P().name)}“ senden / empfangen</button>`:`<button class="small" id="pTr2">Profil von anderem Gerät empfangen</button>`}</p></div>
  <div class="card"><h3>Neues Profil</h3><input type="text" id="pname" placeholder="Name, z. B. Finn" maxlength="20">
  <p class="mut" style="margin:10px 0 4px">Bild aussuchen:</p><div class="emo" id="pemo">${EMOS.map(e=>`<button class="${e===em?'on':''}">${e}</button>`).join('')}</div>
  <p><button id="padd">Profil anlegen</button></p></div>
  <div class="card"><h3>🟦 SVG-Kader</h3><p class="mut">Für eine neue Saison austauschen: eine Zeile pro Spieler – Rolle (Z, D, AA, MB, L), Rückennummer, Name. Erste Zeile: Saison; Trainer.</p><textarea id="kTxt" rows="10" style="width:100%;font:14px/1.4 ui-monospace,Menlo,monospace;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)"></textarea><p><button class="small" id="kSave">Kader speichern</button> <button class="small ghost" id="kReset">Original wiederherstellen</button></p></div>
  ${P()?`<p><button class="ghost small" id="pdel">Aktuelles Profil (${esc(P().name)}) löschen</button></p>`:''}`;
- app.querySelectorAll('.prof').forEach(b=>b.onclick=()=>{DB.cur=b.dataset.id;save();hdr();const p=P();go(p.level==null?'level':'home')});
+ app.querySelectorAll('.prof').forEach(b=>b.onclick=()=>{DB.cur=b.dataset.id;store();hdr();const p=P();go(p.level==null?'level':'home')});
  document.getElementById('pemo').onclick=e=>{const b=e.target.closest('button');if(!b)return;em=b.textContent;app.querySelectorAll('#pemo button').forEach(x=>x.classList.toggle('on',x===b))};
- document.getElementById('padd').onclick=()=>{const n=document.getElementById('pname').value.trim();if(!n){toast('Bitte einen Namen eingeben');return}newProfile(n,em);hdr();go('level')};
+ document.getElementById('padd').onclick=()=>{const n=document.getElementById('pname').value.trim();if(!n){toast('Bitte einen Namen eingeben');return}const ex=DB.profiles.find(p=>p.name.trim().toLowerCase()===n.toLowerCase());if(ex){if(confirm('„'+ex.name+'“ gibt es schon. Das bist du? Dann öffne ich dieses Profil.')){DB.cur=ex.id;store();hdr();go(ex.level==null?'level':'home')}return}newProfile(n,em);hdr();go('level')};
+ bindCloudCard();
  const ptr=document.getElementById('pTr');if(ptr)ptr.onclick=renderTransfer;
  const ptr2=document.getElementById('pTr2');if(ptr2)ptr2.onclick=renderReceiveOnly;
  const kt=document.getElementById('kTxt');const kk=DB.kader||DEFAULT_KADER;kt.value=kk.saison+'; '+kk.trainer+'\n'+kk.spieler.map(x=>x.join(' ')).join('\n');
@@ -823,9 +826,9 @@ function renderProfiles(){
   lines.forEach(l=>{const m=l.match(/^(Z|D|AA|MB|L)\s+(\S+)\s+(.+)$/i);if(m)sp.push([m[1].toUpperCase(),m[2],m[3].trim()]);else bad.push(l)});
   if(bad.length){alert('Diese Zeilen verstehe ich nicht:\n'+bad.join('\n')+'\n\nFormat: AA 2 Max Muster');return}
   if(!sp.length){alert('Keine Spieler gefunden.');return}
-  DB.kader={saison:sa||'?',trainer:tr||'?',stand:'selbst eingetragen am '+new Date().toLocaleDateString('de-DE'),spieler:sp};save();toast('Kader gespeichert')};
- document.getElementById('kReset').onclick=()=>{delete DB.kader;save();renderProfiles();toast('Original-Kader wiederhergestellt')};
- const d=document.getElementById('pdel');if(d)d.onclick=()=>{if(confirm('Profil „'+P().name+'“ wirklich löschen?')){DB.profiles=DB.profiles.filter(p=>p.id!==DB.cur);DB.cur=DB.profiles[0]?.id||null;save();hdr();renderProfiles()}};
+  DB.kader={saison:sa||'?',trainer:tr||'?',stand:'selbst eingetragen am '+new Date().toLocaleDateString('de-DE'),spieler:sp};DB.kaderUpd=Date.now();save();toast('Kader gespeichert')};
+ document.getElementById('kReset').onclick=()=>{DB.kader=null;DB.kaderUpd=Date.now();save();renderProfiles();toast('Original-Kader wiederhergestellt')};
+ const d=document.getElementById('pdel');if(d)d.onclick=()=>{if(confirm('Profil „'+P().name+'“ wirklich löschen?')){DB.deleted=DB.deleted||{};DB.deleted[DB.cur]=Date.now();DB.profiles=DB.profiles.filter(p=>p.id!==DB.cur);DB.cur=DB.profiles[0]?.id||null;save();hdr();renderProfiles()}};
 }
 
 
@@ -874,6 +877,84 @@ function renderReceiveOnly(){app.innerHTML=`<h1>📲 Profil empfangen</h1><div c
 async function checkImportLink(){const m=location.hash.match(/^#p=([A-Za-z0-9_-]+)/);if(!m)return false;
  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
  try{const b=await unpackProfile(m[1]);importProfile(b);return true}catch(e){alert('Profil-Link konnte nicht gelesen werden: '+e.message);return false}}
+
+
+/* ================= Automatisch speichern in GitHub =================
+   Daten liegen in einem PRIVATEN Repository als arena.json.
+   Der Schlüssel (Token) steht nur auf dem Gerät, nie in dieser Seite. */
+const CLOUD_FILE='arena.json',CLOUD_KEY=KEY+'.cloud';
+let CL={busy:false,again:false,timer:null,state:'',msg:'',last:0};
+function cloudCfg(){try{return JSON.parse(localStorage.getItem(CLOUD_KEY)||'null')}catch(e){return null}}
+function setCloudCfg(c){try{if(c)localStorage.setItem(CLOUD_KEY,JSON.stringify(c));else localStorage.removeItem(CLOUD_KEY)}catch(e){}}
+function cloudIcon(){if(!cloudCfg())return '';return CL.state==='sync'?'⏳ ':CL.state==='err'?'⚠️ ':CL.state==='ok'?'☁️ ':'☁️ '}
+function setCloud(state,msg){CL.state=state;CL.msg=msg||'';if(state==='ok')CL.last=Date.now();hdr();const el=document.getElementById('clStat');if(el)el.innerHTML=cloudStatusText()}
+function cloudStatusText(){if(CL.state==='sync')return '⏳ Wird gespeichert …';if(CL.state==='err')return '⚠️ '+esc(CL.msg);if(CL.last)return '✅ Gespeichert um '+new Date(CL.last).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});return '☁️ Verbunden'}
+const b64enc=str=>{const b=new TextEncoder().encode(str);let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s)};
+const b64dec=b=>new TextDecoder().decode(Uint8Array.from(atob(String(b).replace(/\s/g,'')),c=>c.charCodeAt(0)));
+function ghFetch(cfg,method,body){return fetch('https://api.github.com/repos/'+cfg.repo+'/contents/'+CLOUD_FILE+(method==='GET'?'?ts='+Date.now():''),{method,cache:'no-store',headers:Object.assign({'Authorization':'Bearer '+cfg.token,'Accept':'application/vnd.github+json'},body?{'Content-Type':'application/json'}:{}),body:body?JSON.stringify(body):undefined})}
+function ghError(st){return st===401?'Schlüssel ungültig oder abgelaufen – bitte neuen Schlüssel eintragen.':st===403?'Der Schlüssel darf nicht schreiben (Berechtigung „Contents: Read and write“ fehlt).':st===404?'Repository nicht gefunden – Name prüfen, und der Schlüssel muss Zugriff darauf haben.':'GitHub-Fehler '+st}
+function cloudPayload(){return {profiles:DB.profiles,deleted:DB.deleted||{},kader:DB.kader||null,kaderUpd:DB.kaderUpd||0}}
+function mergeRemote(remote){let changed=false;DB.deleted=DB.deleted||{};
+ for(const id in remote.deleted||{})if(!DB.deleted[id]){DB.deleted[id]=remote.deleted[id];changed=true}
+ const remoteIds=new Set((remote.profiles||[]).map(p=>p.id));
+ (remote.profiles||[]).forEach(rp=>{if(!rp||!rp.id||DB.deleted[rp.id])return;let lp=DB.profiles.find(p=>p.id===rp.id);
+  if(!lp){const same=DB.profiles.find(p=>!remoteIds.has(p.id)&&p.name.trim().toLowerCase()===String(rp.name).trim().toLowerCase());
+   if(same){const wasCur=DB.cur===same.id;mergeProfile(same,JSON.parse(JSON.stringify(rp)));same.id=rp.id;if(wasCur)DB.cur=rp.id}
+   else DB.profiles.push(fixXP(JSON.parse(JSON.stringify(rp))));changed=true}
+  else{const before=JSON.stringify(lp);mergeProfile(lp,JSON.parse(JSON.stringify(rp)));if(JSON.stringify(lp)!==before)changed=true}});
+ const n=DB.profiles.length;DB.profiles=DB.profiles.filter(p=>!DB.deleted[p.id]);if(DB.profiles.length!==n)changed=true;
+ if(DB.cur&&!DB.profiles.find(p=>p.id===DB.cur))DB.cur=null;
+ if((remote.kaderUpd||0)>(DB.kaderUpd||0)){DB.kader=remote.kader||null;DB.kaderUpd=remote.kaderUpd;changed=true}
+ return changed}
+async function cloudSync(){const cfg=cloudCfg();if(!cfg)return false;if(CL.busy){CL.again=true;return false}
+ CL.busy=true;clearTimeout(CL.timer);setCloud('sync');let changed=false,ok=false;
+ try{for(let attempt=0;attempt<4&&!ok;attempt++){
+   const r=await ghFetch(cfg,'GET');let remote={},sha;
+   if(r.status===200){const j=await r.json();sha=j.sha;try{remote=JSON.parse(b64dec(j.content))}catch(e){remote={}}}
+   else if(r.status!==404)throw new Error(ghError(r.status));
+   if(mergeRemote(remote))changed=true;store();
+   const mine=cloudPayload();const same=JSON.stringify({profiles:remote.profiles||[],deleted:remote.deleted||{},kader:remote.kader||null,kaderUpd:remote.kaderUpd||0})===JSON.stringify(mine);
+   if(same&&sha){ok=true;break}
+   const body={message:'Volleyball-Arena gespeichert ('+DEV+')',content:b64enc(JSON.stringify(Object.assign({v:1,gespeichert:new Date().toISOString()},mine)))};if(sha)body.sha=sha;
+   const w=await ghFetch(cfg,'PUT',body);
+   if(w.status===200||w.status===201){ok=true;break}
+   if(w.status===409||w.status===422)continue; // jemand anderes hat gerade gespeichert → neu laden und zusammenführen
+   throw new Error(ghError(w.status))}
+  if(!ok)throw new Error('Konnte nicht speichern – versuche es gleich nochmal.');
+  setCloud('ok')}
+ catch(e){setCloud('err',e instanceof TypeError?'Offline – wird gespeichert, sobald Internet da ist.':e.message)}
+ finally{CL.busy=false}
+ if(CL.again){CL.again=false;setTimeout(cloudSync,300)}
+ if(changed){hdr();if(['home','rang','profile'].includes(VIEW)&&!document.querySelector('input:focus,textarea:focus'))go(VIEW==='profile'||!P()?'profile':VIEW)}
+ return ok}
+function cloudSoon(){if(!cloudCfg())return;clearTimeout(CL.timer);CL.timer=setTimeout(cloudSync,2500)}
+document.addEventListener('visibilitychange',()=>{if(!cloudCfg())return;if(document.visibilityState==='hidden'){clearTimeout(CL.timer);cloudSync()}else cloudSync()});
+function setupLink(cfg){return location.href.split('#')[0].split('?')[0]+'#cloud='+b64enc(JSON.stringify({r:cfg.repo,t:cfg.token})).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+async function checkCloudLink(){const m=location.hash.match(/^#cloud=([A-Za-z0-9_-]+)/);if(!m)return false;
+ try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+ let o;try{let b=m[1].replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';o=JSON.parse(b64dec(b))}catch(e){alert('Der Einrichtungs-Link ist unvollständig.');return false}
+ if(!o.r||!o.t){alert('Der Einrichtungs-Link ist unvollständig.');return false}
+ if(!confirm('Automatisches Speichern auf diesem Gerät einrichten? Dann sind alle Profile auf allen Geräten gleich.'))return false;
+ setCloudCfg({repo:o.r,token:o.t});toast('☁️ Eingerichtet – lade Profile …');await cloudSync();return true}
+function cloudCardHTML(){const c=cloudCfg();
+ if(c)return `<div class="card"><h3>☁️ Automatisch speichern</h3><p>Verbunden mit <b>${esc(c.repo)}</b>. Alle Profile werden nach jeder Übung gespeichert und sind auf allen eingerichteten Geräten gleich.</p><p id="clStat" style="font-weight:600">${cloudStatusText()}</p>
+ <p style="display:flex;flex-wrap:wrap;gap:8px"><button class="small" id="clNow">🔄 Jetzt speichern</button><button class="small ghost" id="clLink">📲 Weiteres Gerät einrichten</button><button class="small ghost" id="clOff">Trennen</button></p>
+ <div id="clLinkBox" class="hide"><p class="mut">Diesen Link per AirDrop oder Nachricht an das andere Gerät schicken und dort öffnen. <b>Nur innerhalb der Familie weitergeben</b> – er enthält den Schlüssel.</p><textarea id="clLinkTxt" rows="3" readonly style="width:100%;font:12px ui-monospace,Menlo,monospace;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink)"></textarea><p><button class="small" id="clShare">📤 Teilen</button> <button class="small ghost" id="clCopy">📋 Kopieren</button></p></div></div>`;
+ return `<div class="card"><h3>☁️ Automatisch speichern</h3><p class="mut">Damit alle Profile auf jedem Gerät gleich sind: einmal mit eurem privaten GitHub-Daten-Repository verbinden. Hast du einen <b>Einrichtungs-Link</b> bekommen? Dann einfach den Link öffnen.</p>
+ <label class="mut" style="font-size:14px">Repository</label><input type="text" id="clRepo" value="Frankhx81/VolleyballArena-Daten" autocapitalize="off" autocorrect="off" spellcheck="false">
+ <label class="mut" style="font-size:14px;display:block;margin-top:8px">Schlüssel (Token)</label><input type="text" id="clTok" placeholder="github_pat_…" autocapitalize="off" autocorrect="off" spellcheck="false" style="-webkit-text-security:disc">
+ <p><button class="small" id="clOn">Verbinden</button></p><p id="clStat" class="mut"></p></div>`}
+function bindCloudCard(){const c=cloudCfg();const $=id=>document.getElementById(id);
+ if(c){$('clNow').onclick=()=>cloudSync();$('clOff').onclick=()=>{if(confirm('Automatisches Speichern auf diesem Gerät trennen? Deine Profile bleiben hier erhalten.')){setCloudCfg(null);CL.state='';hdr();renderProfiles()}};
+  $('clLink').onclick=()=>{$('clLinkBox').classList.remove('hide');$('clLinkTxt').value=setupLink(c)};
+  $('clShare').onclick=async()=>{const u=setupLink(c);if(navigator.share){try{await navigator.share({title:'Volleyball-Arena einrichten',url:u})}catch(e){}}else{try{await navigator.clipboard.writeText(u);toast('Link kopiert')}catch(e){$('clLinkTxt').select()}}};
+  $('clCopy').onclick=async()=>{try{await navigator.clipboard.writeText(setupLink(c));toast('Link kopiert')}catch(e){$('clLinkTxt').select()}};return}
+ $('clOn').onclick=async()=>{const repo=$('clRepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,'').replace(/\/$/,''),token=$('clTok').value.trim();
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){alert('Repository bitte als „Name/Repository“ eingeben, z. B. Frankhx81/VolleyballArena-Daten');return}
+  if(token.length<20){alert('Bitte den kompletten Schlüssel einfügen.');return}
+  setCloudCfg({repo,token});$('clStat').textContent='⏳ Verbinde …';const ok=await cloudSync();
+  if(ok){toast('☁️ Verbunden');renderProfiles()}else{const m=CL.msg;setCloudCfg(null);CL.state='';hdr();$('clStat').textContent='⚠️ '+m}};
+}
 
 /* ---------- Level-Check ---------- */
 function renderLevel(){
@@ -1186,7 +1267,8 @@ function renderRang(){
 }
 
 window.addEventListener('hashchange',async()=>{if(await checkImportLink())go('home')});
-(async()=>{await checkImportLink();hdr();go(P()?(P().level==null?'level':'home'):'profile')})();
+window.addEventListener('hashchange',async()=>{if(await checkCloudLink())go(P()?'home':'profile')});
+(async()=>{await checkCloudLink();await checkImportLink();hdr();go(P()?(P().level==null?'level':'home'):'profile');if(cloudCfg())cloudSync()})();
 </script>
 </body>
 </html>
